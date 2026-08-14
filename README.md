@@ -15,7 +15,7 @@ You can also clone the source repository into `ComfyUI/custom_nodes`, then resta
 
 ```bash
 cd ComfyUI/custom_nodes
-git clone https://github.com/poyo-ai/poyo-comfyui.git
+git clone https://github.com/PoyoAPI/poyo-comfyui.git
 ```
 
 ComfyUI 0.32.0 or newer is required.

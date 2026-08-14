@@ -17,9 +17,9 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/poyo-ai/poyo-comfyui"
-Documentation = "https://github.com/poyo-ai/poyo-comfyui#readme"
-"Bug Tracker" = "https://github.com/poyo-ai/poyo-comfyui/issues"
+Repository = "https://github.com/PoyoAPI/poyo-comfyui"
+Documentation = "https://github.com/PoyoAPI/poyo-comfyui#readme"
+"Bug Tracker" = "https://github.com/PoyoAPI/poyo-comfyui/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.8"]
