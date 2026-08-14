@@ -1,0 +1,38 @@
+{
+  "last_node_id": 1,
+  "last_link_id": 0,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PoYo_GenerateImage",
+      "pos": [320, 180],
+      "size": [420, 430],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [
+        {"name": "image", "type": "IMAGE", "link": null}
+      ],
+      "outputs": [
+        {"name": "image", "type": "IMAGE", "links": null},
+        {"name": "task_id", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_GenerateImage"},
+      "widgets_values": [
+        "(enter model ID below)",
+        "A cinematic photograph of Shanghai at blue hour",
+        "",
+        "{}",
+        "image_urls",
+        3,
+        3600
+      ]
+    }
+  ],
+  "links": [],
+  "groups": [],
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "version": 0.4
+}

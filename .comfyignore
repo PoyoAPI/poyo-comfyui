@@ -1,0 +1,5 @@
+tests/
+.github/
+.pytest_cache/
+.ruff_cache/
+*.pyc

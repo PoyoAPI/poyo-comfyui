@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "poyo-nodes"
+version = "0.1.0"
+description = "Official PoYo AI model nodes for ComfyUI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Repository = "https://github.com/poyo-ai/poyo-comfyui"
+Documentation = "https://github.com/poyo-ai/poyo-comfyui#readme"
+"Bug Tracker" = "https://github.com/poyo-ai/poyo-comfyui/issues"
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.8"]
+
+[tool.comfy]
+PublisherId = "poyo"
+DisplayName = "PoYo AI"
+requires-comfyui = ">=0.32.0"
+
+[tool.setuptools]
+packages = ["poyo_nodes"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]

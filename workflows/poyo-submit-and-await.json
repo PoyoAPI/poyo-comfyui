@@ -1,0 +1,48 @@
+{
+  "last_node_id": 2,
+  "last_link_id": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "PoYo_SubmitJob",
+      "pos": [120, 180],
+      "size": [390, 330],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "task_id", "type": "STRING", "links": [1]},
+        {"name": "status", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_SubmitJob"},
+      "widgets_values": ["vendor/model-id", "{\"prompt\":\"Describe your request\"}", "", ""]
+    },
+    {
+      "id": 2,
+      "type": "PoYo_AwaitJob",
+      "pos": [620, 180],
+      "size": [330, 280],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {"name": "task_id", "type": "STRING", "link": 1}
+      ],
+      "outputs": [
+        {"name": "status", "type": "STRING", "links": null},
+        {"name": "files_json", "type": "STRING", "links": null},
+        {"name": "output_json", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_AwaitJob"},
+      "widgets_values": [3, 3600]
+    }
+  ],
+  "links": [[1, 1, 0, 2, 0, "STRING"]],
+  "groups": [],
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "version": 0.4
+}
