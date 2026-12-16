@@ -1,0 +1,98 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [80, 40],
+      "size": [540, 195],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "PoYo Seedance 2.5 Video — Multi-Reference & Native VIDEO Guide",
+      "properties": {},
+      "widgets_values": [
+        "1. Select a start frame in LoadImage (or disconnect first_frame for pure text-to-video, or connect reference_images instead of first_frame/last_frame).\n2. Supports variant='standard' (480p/720p/1080p/4k, 4-30s) and variant='flash' (480p/720p, faster & lower cost) with optional synchronized audio (generate_audio=true).\n3. Native VIDEO output connects directly to ComfyUI's built-in SaveVideo; the untouched MP4 is also saved under ComfyUI/output/poyo/.\n4. Connected images upload to PoYo temporary storage (72h TTL).\n5. Long video runs: if interrupted after submit, check ~/.poyo/comfyui-recent-tasks.jsonl and recover via PoYo Get Job Status."
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [80, 275],
+      "size": [315, 314],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [1]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "title": "Start Frame (Optional)",
+      "properties": {"Node name for S&R": "LoadImage"},
+      "widgets_values": ["example.png", "image"]
+    },
+    {
+      "id": 3,
+      "type": "PoYo_Seedance25",
+      "pos": [460, 275],
+      "size": [440, 560],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {"name": "first_frame", "type": "IMAGE", "link": 1},
+        {"name": "last_frame", "type": "IMAGE", "link": null},
+        {"name": "reference_images", "type": "IMAGE", "link": null}
+      ],
+      "outputs": [
+        {"name": "video", "type": "VIDEO", "links": [2]},
+        {"name": "video_url", "type": "STRING", "links": null},
+        {"name": "local_path", "type": "STRING", "links": null},
+        {"name": "task_id", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_Seedance25"},
+      "widgets_values": [
+        "standard",
+        "Smooth cinematic tracking shot across glowing rain-slicked city streets at dusk, subtle reflections and gentle ambient audio",
+        5,
+        "720p",
+        "auto",
+        true,
+        "",
+        "",
+        "",
+        5,
+        1200
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [970, 275],
+      "size": [320, 280],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {"name": "video", "type": "VIDEO", "link": 2}
+      ],
+      "outputs": [],
+      "title": "Save Video (ComfyUI/output)",
+      "properties": {"Node name for S&R": "SaveVideo"},
+      "widgets_values": ["video/poyo_seedance25", "auto", "auto"]
+    }
+  ],
+  "links": [
+    [1, 2, 0, 3, 0, "IMAGE"],
+    [2, 3, 0, 4, 0, "VIDEO"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "version": 0.4
+}

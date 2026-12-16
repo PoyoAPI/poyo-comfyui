@@ -115,15 +115,21 @@ def install_fake_comfy_api(monkeypatch: pytest.MonkeyPatch) -> types.SimpleNames
         Image=_make_io_type("IMAGE"),
         Mask=_make_io_type("MASK"),
         Audio=_make_io_type("AUDIO"),
+        Video=_make_io_type("VIDEO"),
     )
     ui_ns = types.SimpleNamespace(
         PreviewImage=lambda *args, **kwargs: ("PreviewImage", args, kwargs),
         PreviewAudio=lambda *args, **kwargs: ("PreviewAudio", args, kwargs),
+        PreviewVideo=lambda *args, **kwargs: ("PreviewVideo", args, kwargs),
+    )
+    input_impl = types.SimpleNamespace(
+        VideoFromFile=lambda path: ("VideoFromFile", str(path)),
     )
     package = types.ModuleType("comfy_api")
     version = types.ModuleType("comfy_api.v0_0_2")
     version.ComfyAPI = _ComfyApi
     version.ComfyExtension = _ComfyExtension
+    version.InputImpl = input_impl
     version.io = io_ns
     version.ui = ui_ns
     monkeypatch.setitem(sys.modules, "comfy_api", package)
@@ -141,7 +147,8 @@ def install_tensor_shim(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def _isolate_home_files(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Ensure tests never read or write the user's real ~/.poyo/ files."""
+    """Ensure tests never read or write the user's real ~/.poyo/ files or share limiter state."""
     poyo_dir = tmp_path / ".poyo"
     monkeypatch.setattr(client, "RECENT_TASKS_PATH", poyo_dir / "comfyui-recent-tasks.jsonl")
     monkeypatch.setattr(catalog, "CATALOG_CACHE_PATH", poyo_dir / "comfyui-catalog.json")
+    monkeypatch.setattr(media, "_SHARED_UPLOAD_LIMITER", media.UploadRateLimiter())

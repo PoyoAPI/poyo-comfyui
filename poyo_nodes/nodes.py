@@ -533,9 +533,9 @@ class PoYoExtension(ComfyExtension):
             PoYoChat,
         ]
         try:
-            from .model_nodes import MODEL_NODE_CLASSES
+            from .model_nodes import get_all_dedicated_node_classes
 
-            return [*legacy_nodes, *MODEL_NODE_CLASSES]
+            return [*legacy_nodes, *get_all_dedicated_node_classes()]
         except Exception:
             logger.exception(
                 "Failed to load dedicated PoYo model nodes; continuing with legacy nodes only."

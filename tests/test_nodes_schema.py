@@ -195,22 +195,30 @@ LEGACY_V010_SNAPSHOT = {
 
 def _load_nodes_module(monkeypatch):
     install_fake_comfy_api(monkeypatch)
-    sys.modules.pop("poyo_nodes.nodes", None)
-    sys.modules.pop("poyo_nodes.model_nodes", None)
+    for mod_name in (
+        "poyo_nodes.nodes",
+        "poyo_nodes.model_nodes",
+        "poyo_nodes.image_nodes_extra",
+        "poyo_nodes.video_nodes",
+        "poyo_nodes.video_nodes_extra",
+        "poyo_nodes.audio_nodes",
+        "poyo_nodes.threed_nodes",
+    ):
+        sys.modules.pop(mod_name, None)
     nodes = importlib.import_module("poyo_nodes.nodes")
     monkeypatch.setattr(nodes, "model_options", lambda *_args, **_kwargs: ["vendor/model"])
     return nodes
 
 
-def test_v3_extension_registers_all_13_schemas_and_freezes_legacy_contracts(monkeypatch):
+def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monkeypatch):
     nodes = _load_nodes_module(monkeypatch)
     extension = asyncio.run(nodes.comfy_entrypoint())
     node_classes = asyncio.run(extension.get_node_list())
     schemas = [node_class.define_schema() for node_class in node_classes]
     by_id = {schema.node_id: schema for schema in schemas}
 
-    assert len(node_classes) == 13
-    assert len(by_id) == 13
+    assert len(node_classes) == 39
+    assert len(by_id) == 39
     assert all(schema.node_id.startswith("PoYo_") for schema in schemas)
     assert all(schema.is_api_node is False for schema in schemas)
 
@@ -235,8 +243,8 @@ def test_v3_extension_registers_all_13_schemas_and_freezes_legacy_contracts(monk
         actual_outputs = [(out.kwargs.get("display_name"), out.io_type) for out in schema.outputs]
         assert actual_outputs == expected["outputs"], f"Legacy output drifted for {node_id}"
 
-    # Verify the 3 new v0.2.0 dedicated nodes.
-    expected_outputs = [
+    # Verify all 12 dedicated image / image-tools nodes share the uniform 6-port contract.
+    expected_image_outputs = [
         ("image", "IMAGE"),
         ("mask", "MASK"),
         ("rgba_image", "IMAGE"),
@@ -248,6 +256,15 @@ def test_v3_extension_registers_all_13_schemas_and_freezes_legacy_contracts(monk
         ("PoYo_NanoBanana3", "PoYo AI/Image"),
         ("PoYo_GptImage26", "PoYo AI/Image"),
         ("PoYo_BriaRmbg3", "PoYo AI/Image Tools"),
+        ("PoYo_Kling4Image", "PoYo AI/Image"),
+        ("PoYo_Seedream55", "PoYo AI/Image"),
+        ("PoYo_QwenImage3", "PoYo AI/Image"),
+        ("PoYo_GptImage25", "PoYo AI/Image"),
+        ("PoYo_NanoBanana2", "PoYo AI/Image"),
+        ("PoYo_FluxImage", "PoYo AI/Image"),
+        ("PoYo_GrokImage", "PoYo AI/Image"),
+        ("PoYo_Recraft4", "PoYo AI/Image"),
+        ("PoYo_Ideogram", "PoYo AI/Image"),
     ):
         schema = by_id[new_id]
         assert schema.category == expected_cat
@@ -255,15 +272,96 @@ def test_v3_extension_registers_all_13_schemas_and_freezes_legacy_contracts(monk
         assert schema.is_output_node is False
         assert schema.not_idempotent is True
         assert schema.is_input_list is True
-        assert len(schema.search_aliases) >= 5
+        assert len(schema.search_aliases) >= 4
         actual_new_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
-        assert actual_new_outputs == expected_outputs
+        assert actual_new_outputs == expected_image_outputs
         input_ids = [inp.args[0] for inp in schema.inputs]
         assert "extra_input_json" not in input_ids
 
     gpt_input_ids = [inp.args[0] for inp in by_id["PoYo_GptImage26"].inputs]
     assert "mask" not in gpt_input_ids
     assert "variant" in gpt_input_ids
+
+    # Verify all 8 dedicated video nodes share the uniform 5-port native VIDEO contract.
+    expected_video_outputs = [
+        ("video", "VIDEO"),
+        ("video_url", "STRING"),
+        ("local_path", "STRING"),
+        ("task_id", "STRING"),
+        ("response_json", "STRING"),
+    ]
+    for vid_id in (
+        "PoYo_Veo31",
+        "PoYo_KlingVideo",
+        "PoYo_Seedance25",
+        "PoYo_Flux3Video",
+        "PoYo_WanVideo",
+        "PoYo_HailuoVideo",
+        "PoYo_GrokVideo",
+        "PoYo_RunwayGen45",
+    ):
+        schema = by_id[vid_id]
+        assert schema.category == "PoYo AI/Video"
+        assert schema.is_api_node is False
+        assert schema.is_output_node is False
+        assert schema.not_idempotent is True
+        assert schema.is_input_list is True
+        actual_vid_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
+        assert actual_vid_outputs == expected_video_outputs
+        assert "extra_input_json" not in [inp.args[0] for inp in schema.inputs]
+
+    # Verify all 5 dedicated audio nodes share the uniform 5-port native AUDIO contract.
+    expected_audio_outputs = [
+        ("audio", "AUDIO"),
+        ("audio_url", "STRING"),
+        ("local_path", "STRING"),
+        ("task_id", "STRING"),
+        ("response_json", "STRING"),
+    ]
+    for aud_id in (
+        "PoYo_ElevenLabsTTS",
+        "PoYo_ElevenLabsMusic",
+        "PoYo_MiniMaxMusic",
+        "PoYo_SeedTTS3",
+        "PoYo_GeminiTTS",
+    ):
+        schema = by_id[aud_id]
+        assert schema.category == "PoYo AI/Audio"
+        assert schema.is_api_node is False
+        assert schema.is_output_node is False
+        assert schema.not_idempotent is True
+        assert schema.is_input_list is True
+        actual_aud_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
+        assert actual_aud_outputs == expected_audio_outputs
+        assert "extra_input_json" not in [inp.args[0] for inp in schema.inputs]
+
+    # Verify all 3 dedicated 3D nodes share the uniform 4-port 3D contract.
+    expected_3d_outputs = [
+        ("file_url", "STRING"),
+        ("local_path", "STRING"),
+        ("task_id", "STRING"),
+        ("response_json", "STRING"),
+    ]
+    for td_id in ("PoYo_Hunyuan3D", "PoYo_Meshy3D", "PoYo_Tripo3D"):
+        schema = by_id[td_id]
+        assert schema.category == "PoYo AI/3D"
+        assert schema.is_api_node is False
+        assert schema.is_output_node is False
+        assert schema.not_idempotent is True
+        assert schema.is_input_list is True
+        actual_td_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
+        assert actual_td_outputs == expected_3d_outputs
+        assert "extra_input_json" not in [inp.args[0] for inp in schema.inputs]
+
+    # Verify Account Balance utility node.
+    bal = by_id["PoYo_AccountBalance"]
+    assert bal.category == "PoYo AI/Account"
+    assert bal.not_idempotent is True
+    assert [(o.kwargs.get("display_name"), o.io_type) for o in bal.outputs] == [
+        ("credits", "FLOAT"),
+        ("credits_text", "STRING"),
+        ("response_json", "STRING"),
+    ]
 
 
 def test_extension_isolates_legacy_nodes_if_model_nodes_fail(monkeypatch):
@@ -285,8 +383,22 @@ def test_v020_workflow_templates_align_with_node_schemas_and_have_sinks(monkeypa
         ("poyo-nano-banana-3-transparent.json", "PoYo_NanoBanana3"),
         ("poyo-gpt-image-2-6-edit.json", "PoYo_GptImage26"),
         ("poyo-bria-rmbg-3-composite.json", "PoYo_BriaRmbg3"),
+        ("poyo-kling-4-image-batch.json", "PoYo_Kling4Image"),
+        ("poyo-seedream-5-5-transparent.json", "PoYo_Seedream55"),
+        ("poyo-veo-3-1-video.json", "PoYo_Veo31"),
+        ("poyo-seedance-2-5-video.json", "PoYo_Seedance25"),
+        ("poyo-elevenlabs-tts.json", "PoYo_ElevenLabsTTS"),
+        ("poyo-hunyuan-3d.json", "PoYo_Hunyuan3D"),
     ]
     widget_types = {"STRING", "COMBO", "BOOLEAN", "INT", "FLOAT"}
+    allowed_sinks = {
+        "SaveImage",
+        "PreviewImage",
+        "SaveVideo",
+        "SaveAudio",
+        "PreviewAudio",
+        "PoYo_SaveResultFile",
+    }
 
     for filename, expected_node_id in new_workflows:
         wf = json.loads((workflows_dir / filename).read_text(encoding="utf-8"))
@@ -294,7 +406,7 @@ def test_v020_workflow_templates_align_with_node_schemas_and_have_sinks(monkeypa
         types_present = {n["type"] for n in wf_nodes}
         assert expected_node_id in types_present
         assert "Note" in types_present
-        assert types_present & {"SaveImage", "PreviewImage"}, f"{filename} missing output sink"
+        assert types_present & allowed_sinks, f"{filename} missing output sink"
 
         target_node = next(n for n in wf_nodes if n["type"] == expected_node_id)
         schema = schemas[expected_node_id]

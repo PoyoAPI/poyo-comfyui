@@ -11,6 +11,7 @@ from poyo_nodes import catalog, media
 from poyo_nodes.client import PoYoError
 from poyo_nodes.media import (
     UploadRateLimiter,
+    bytes_list_to_image_batch,
     bytes_to_image_and_mask_and_rgba,
     collect_reference_images,
     extract_file_urls,
@@ -241,6 +242,33 @@ def test_bytes_to_image_rejects_oversized_dimensions(monkeypatch):
     img = Image.new("RGB", (20, 20), (0, 0, 0))
     with pytest.raises(PoYoError, match="safety limit"):
         bytes_to_image_and_mask_and_rgba(_encode_pil(img, "PNG"), max_pixels=100)
+
+
+def test_bytes_list_to_image_batch_equal_mixed_padding_and_oom_guard(monkeypatch):
+    install_tensor_shim(monkeypatch)
+    img_a = _encode_pil(Image.new("RGBA", (6, 4), (255, 0, 0, 255)), "PNG")
+    img_b = _encode_pil(Image.new("RGBA", (6, 4), (0, 255, 0, 128)), "PNG")
+    rgb, mask, rgba = bytes_list_to_image_batch([img_a, img_b])
+    assert rgb.numpy().shape == (2, 4, 6, 3)
+    assert mask.numpy().shape == (2, 4, 6)
+    assert rgba.numpy().shape == (2, 4, 6, 4)
+
+    # Mixed dimensions center-pad smaller frame with transparent alpha instead of stretching.
+    img_tall = _encode_pil(Image.new("RGB", (4, 8), (0, 0, 255)), "PNG")
+    rgb_m, mask_m, rgba_m = bytes_list_to_image_batch([img_a, img_tall])
+    assert rgb_m.numpy().shape == (2, 8, 6, 3)
+    assert mask_m.numpy().shape == (2, 8, 6)
+    assert rgba_m.numpy().shape == (2, 8, 6, 4)
+    # Frame 0 (4x6) padded vertically at top/bottom -> top row transparent (mask=1.0, alpha=0.0).
+    assert mask_m.numpy()[0, 0, 0] == pytest.approx(1.0)
+    assert rgba_m.numpy()[0, 0, 0, 3] == pytest.approx(0.0)
+    # Center pixel of Frame 0 stays opaque red.
+    assert rgba_m.numpy()[0, 4, 3, 0] == pytest.approx(1.0)
+    assert rgba_m.numpy()[0, 4, 3, 3] == pytest.approx(1.0)
+
+    # Cumulative batch pixel cap blocks OOM before decoding.
+    with pytest.raises(PoYoError, match="Batch total decoded pixels"):
+        bytes_list_to_image_batch([img_a, img_b], max_total_pixels=40)
 
 
 def test_mask_tensor_to_binary_png_encoding_and_guards():

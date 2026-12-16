@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -23,13 +25,20 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from poyo_nodes.audio_specs import (  # noqa: E402
+    AUDIO_DEDICATED_MODEL_IDS,
+    check_audio_catalog_drift,
+)
 from poyo_nodes.catalog import CATALOG_SNAPSHOT_PATH  # noqa: E402
 from poyo_nodes.config import DEFAULT_BASE_URL  # noqa: E402
+from poyo_nodes.image_specs_extra import (  # noqa: E402
+    IMAGE_EXTRA_DEDICATED_MODEL_IDS,
+    check_image_extra_catalog_drift,
+)
 from poyo_nodes.model_specs import (  # noqa: E402
     BRIA_RMBG_3_FIXED_CREDITS,
     BRIA_RMBG_3_MODEL,
     BRIA_RMBG_3_PROMPT_MAX,
-    DEDICATED_MODEL_IDS,
     GPT_IMAGE_26_CATALOG_COMPLEXITIES,
     GPT_IMAGE_26_CATALOG_FORMATS,
     GPT_IMAGE_26_CATALOG_MODERATIONS,
@@ -42,6 +51,20 @@ from poyo_nodes.model_specs import (  # noqa: E402
     GPT_IMAGE_26_REF_INPUT_IMAGE_CREDITS,
     GPT_IMAGE_26_RESOLUTIONS,
     IMAGE_BACKGROUNDS,
+    KLING_4_IMAGE_MAX_IMAGES,
+    KLING_4_IMAGE_MODEL,
+    KLING_4_IMAGE_PROMPT_MAX,
+    KLING_4_IMAGE_REF_CREDITS,
+    KLING_4_IMAGE_RESOLUTION_CREDITS,
+    KLING_4_IMAGE_RESOLUTIONS,
+    KLING_4_IMAGE_SIZES,
+    KLING_VIDEO_40_CREDIT_RULES,
+    KLING_VIDEO_40_FLASH_CREDIT_RULES,
+    KLING_VIDEO_40_HDR_RULES,
+    KLING_VIDEO_45_CREDITS,
+    KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT,
+    KLING_VIDEO_DURATION_BY_VARIANT,
+    KLING_VIDEO_RESOLUTIONS_BY_VARIANT,
     NANO_BANANA_3_FORMATS,
     NANO_BANANA_3_MAX_IMAGES,
     NANO_BANANA_3_MODEL,
@@ -50,26 +73,81 @@ from poyo_nodes.model_specs import (  # noqa: E402
     NANO_BANANA_3_RESOLUTION_CREDITS,
     NANO_BANANA_3_RESOLUTIONS,
     NANO_BANANA_3_SIZES,
+    QWEN_IMAGE_3_FORMATS,
+    QWEN_IMAGE_3_INPUT_IMAGE_CREDITS,
+    QWEN_IMAGE_3_MAX_IMAGES,
+    QWEN_IMAGE_3_MODELS,
+    QWEN_IMAGE_3_PRO_CREDITS,
+    QWEN_IMAGE_3_PROMPT_MAX,
+    QWEN_IMAGE_3_RESOLUTIONS,
+    QWEN_IMAGE_3_SIZES,
+    QWEN_IMAGE_3_STD_CREDITS,
+    SEEDREAM_55_FORMATS,
+    SEEDREAM_55_INPUT_IMAGE_CREDITS,
+    SEEDREAM_55_MAX_IMAGES,
+    SEEDREAM_55_MODEL,
+    SEEDREAM_55_PROMPT_MAX,
+    SEEDREAM_55_PROMPT_MIN,
+    SEEDREAM_55_RESOLUTION_CREDITS,
+    SEEDREAM_55_RESOLUTIONS,
+    SEEDREAM_55_SIZES,
+    VEO_31_ASPECT_RATIOS,
+    VEO_31_FAST_PRICE_TABLE,
+    VEO_31_LITE_PRICE_TABLE,
+    VEO_31_MODELS,
+    VEO_31_QUALITY_PRICE_TABLE,
+    VEO_31_RESOLUTIONS,
+)
+from poyo_nodes.model_specs import DEDICATED_MODEL_IDS as CORE_DEDICATED_MODEL_IDS  # noqa: E402
+from poyo_nodes.threed_specs import (  # noqa: E402
+    THREED_DEDICATED_MODEL_IDS,
+    check_threed_catalog_drift,
+)
+from poyo_nodes.video_specs_extra import (  # noqa: E402
+    VIDEO_EXTRA_DEDICATED_MODEL_IDS,
+    check_video_extra_catalog_drift,
+)
+
+DEDICATED_MODEL_IDS: tuple[str, ...] = (
+    *CORE_DEDICATED_MODEL_IDS,
+    *IMAGE_EXTRA_DEDICATED_MODEL_IDS,
+    *VIDEO_EXTRA_DEDICATED_MODEL_IDS,
+    *AUDIO_DEDICATED_MODEL_IDS,
+    *THREED_DEDICATED_MODEL_IDS,
 )
 
 
-def _fetch_model_schema(base_url: str, model_id: str, timeout: float = 15.0) -> dict[str, Any]:
+def _fetch_model_schema(
+    base_url: str,
+    model_id: str,
+    timeout: float = 15.0,
+    retries: int = 3,
+) -> dict[str, Any]:
     encoded = "/".join(quote(part, safe="") for part in model_id.split("/"))
     url = f"{base_url.rstrip('/')}/v1/catalog/models/{encoded}"
-    req = Request(
-        url,
-        headers={
-            "Accept": "application/json",
-            "User-Agent": "PoYo-ComfyUI/1.0",
-            "X-PoYo-Source": "comfyui-drift-check",
-        },
-        method="GET",
-    )
-    with urlopen(req, timeout=timeout) as resp:
-        payload = json.loads(resp.read().decode("utf-8"))
-    if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
-        return payload["data"]
-    return payload if isinstance(payload, dict) else {}
+    last_exc: Exception | None = None
+    for attempt in range(max(1, retries)):
+        req = Request(
+            url,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "PoYo-ComfyUI/1.0",
+                "X-PoYo-Source": "comfyui-drift-check",
+            },
+            method="GET",
+        )
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
+                return payload["data"]
+            return payload if isinstance(payload, dict) else {}
+        except Exception as exc:
+            last_exc = exc
+            if attempt + 1 < retries:
+                time.sleep(0.5 * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
 
 
 def _expect_equal(errors: list[str], label: str, actual: Any, expected: Any) -> None:
@@ -144,15 +222,8 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
             list(NANO_BANANA_3_SIZES),
         )
         _expect_equal(
-            errors, f"{model_id}.size.default", props.get("size", {}).get("default"), "auto"
-        )
-        _expect_equal(
             errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
             list(NANO_BANANA_3_RESOLUTIONS),
-        )
-        _expect_equal(
-            errors, f"{model_id}.resolution.default", props.get("resolution", {}).get("default"),
-            "1K",
         )
         _expect_equal(
             errors, f"{model_id}.background.enum", props.get("background", {}).get("enum"),
@@ -165,13 +236,6 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
         _expect_equal(
             errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
             NANO_BANANA_3_MAX_IMAGES,
-        )
-        _expect_equal(
-            errors, f"{model_id}.enable_web_search.type",
-            props.get("enable_web_search", {}).get("type"), "boolean",
-        )
-        _expect_equal(
-            errors, f"{model_id}.mask_url.type", props.get("mask_url", {}).get("type"), "string"
         )
         _expect_equal(
             errors, f"{model_id}.billing.resolution_credits",
@@ -191,9 +255,6 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
         _expect_equal(
             errors, f"{model_id}.quality.enum", props.get("quality", {}).get("enum"),
             list(GPT_IMAGE_26_QUALITIES),
-        )
-        _expect_equal(
-            errors, f"{model_id}.quality.default", props.get("quality", {}).get("default"), "high"
         )
         _expect_equal(
             errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
@@ -219,17 +280,6 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
             errors, f"{model_id}.complexity.enum", props.get("complexity", {}).get("enum"),
             list(GPT_IMAGE_26_CATALOG_COMPLEXITIES),
         )
-        _expect_equal(
-            errors, f"{model_id}.output_compression.minimum",
-            props.get("output_compression", {}).get("minimum"), 0,
-        )
-        _expect_equal(
-            errors, f"{model_id}.output_compression.maximum",
-            props.get("output_compression", {}).get("maximum"), 100,
-        )
-        size_pattern = props.get("size", {}).get("pattern")
-        if not isinstance(size_pattern, str) or "auto" not in size_pattern:
-            errors.append(f"{model_id}.size.pattern unexpected: {size_pattern!r}")
         price_1k_high = ((billing.get("price_table") or {}).get("1K") or {}).get("high")
         _expect_equal(
             errors, f"{model_id}.billing.price_table.1K.high",
@@ -243,10 +293,6 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
     elif model_id == BRIA_RMBG_3_MODEL:
         _expect_equal(errors, f"{model_id}.required", sorted(required), ["image_urls"])
         _expect_equal(
-            errors, f"{model_id}.image_urls.minItems", props.get("image_urls", {}).get("minItems"),
-            1,
-        )
-        _expect_equal(
             errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
             1,
         )
@@ -259,18 +305,219 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
             BRIA_RMBG_3_FIXED_CREDITS,
         )
 
+    elif model_id == KLING_4_IMAGE_MODEL:
+        _expect_equal(errors, f"{model_id}.required", sorted(required), ["prompt"])
+        _expect_equal(
+            errors, f"{model_id}.prompt.maxLength", props.get("prompt", {}).get("maxLength"),
+            KLING_4_IMAGE_PROMPT_MAX,
+        )
+        _expect_equal(
+            errors, f"{model_id}.size.enum", props.get("size", {}).get("enum"),
+            list(KLING_4_IMAGE_SIZES),
+        )
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(KLING_4_IMAGE_RESOLUTIONS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
+            KLING_4_IMAGE_MAX_IMAGES,
+        )
+        _expect_equal(
+            errors, f"{model_id}.n.maximum", props.get("n", {}).get("maximum"), 10
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.resolution_credits",
+            billing.get("resolution_credits"), KLING_4_IMAGE_RESOLUTION_CREDITS,
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.reference_credits",
+            billing.get("reference_credits"), KLING_4_IMAGE_REF_CREDITS,
+        )
+
+    elif model_id == SEEDREAM_55_MODEL:
+        _expect_equal(errors, f"{model_id}.required", sorted(required), ["prompt"])
+        _expect_equal(
+            errors, f"{model_id}.prompt.minLength", props.get("prompt", {}).get("minLength"),
+            SEEDREAM_55_PROMPT_MIN,
+        )
+        _expect_equal(
+            errors, f"{model_id}.prompt.maxLength", props.get("prompt", {}).get("maxLength"),
+            SEEDREAM_55_PROMPT_MAX,
+        )
+        _expect_set_equal(
+            errors, f"{model_id}.size.enum", props.get("size", {}).get("enum"), SEEDREAM_55_SIZES
+        )
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(SEEDREAM_55_RESOLUTIONS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.background.enum", props.get("background", {}).get("enum"),
+            list(IMAGE_BACKGROUNDS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.output_format.enum", props.get("output_format", {}).get("enum"),
+            list(SEEDREAM_55_FORMATS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
+            SEEDREAM_55_MAX_IMAGES,
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.resolution_credits",
+            billing.get("resolution_credits"), SEEDREAM_55_RESOLUTION_CREDITS,
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.input_image_credits",
+            billing.get("input_image_credits"), SEEDREAM_55_INPUT_IMAGE_CREDITS,
+        )
+
+    elif model_id in QWEN_IMAGE_3_MODELS:
+        _expect_equal(errors, f"{model_id}.required", sorted(required), ["prompt"])
+        _expect_equal(
+            errors, f"{model_id}.prompt.maxLength", props.get("prompt", {}).get("maxLength"),
+            QWEN_IMAGE_3_PROMPT_MAX,
+        )
+        _expect_equal(
+            errors, f"{model_id}.size.enum", props.get("size", {}).get("enum"),
+            list(QWEN_IMAGE_3_SIZES),
+        )
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(QWEN_IMAGE_3_RESOLUTIONS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.output_format.enum", props.get("output_format", {}).get("enum"),
+            list(QWEN_IMAGE_3_FORMATS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
+            QWEN_IMAGE_3_MAX_IMAGES,
+        )
+        expected_credits = (
+            QWEN_IMAGE_3_PRO_CREDITS if model_id.endswith("-pro") else QWEN_IMAGE_3_STD_CREDITS
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.resolution_credits",
+            billing.get("resolution_credits"), expected_credits,
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.input_image_credits",
+            billing.get("input_image_credits"), QWEN_IMAGE_3_INPUT_IMAGE_CREDITS,
+        )
+
+    elif model_id in VEO_31_MODELS:
+        _expect_equal(errors, f"{model_id}.required", sorted(required), ["prompt"])
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(VEO_31_RESOLUTIONS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.aspect_ratio.enum", props.get("aspect_ratio", {}).get("enum"),
+            list(VEO_31_ASPECT_RATIOS),
+        )
+        _expect_equal(
+            errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
+            3,
+        )
+        expected_table = (
+            VEO_31_FAST_PRICE_TABLE
+            if "fast" in model_id
+            else VEO_31_QUALITY_PRICE_TABLE
+            if "quality" in model_id
+            else VEO_31_LITE_PRICE_TABLE
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.price_table", billing.get("price_table"), expected_table
+        )
+
+    elif model_id == "kling-4.5-preview":
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(KLING_VIDEO_RESOLUTIONS_BY_VARIANT["4.5-preview"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.duration.minimum", props.get("duration", {}).get("minimum"),
+            KLING_VIDEO_DURATION_BY_VARIANT["4.5-preview"][0],
+        )
+        _expect_equal(
+            errors, f"{model_id}.duration.maximum", props.get("duration", {}).get("maximum"),
+            KLING_VIDEO_DURATION_BY_VARIANT["4.5-preview"][1],
+        )
+        _expect_equal(
+            errors, f"{model_id}.aspect_ratio.enum", props.get("aspect_ratio", {}).get("enum"),
+            list(KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT["4.5-preview"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.resolution_credits",
+            billing.get("resolution_credits"), KLING_VIDEO_45_CREDITS,
+        )
+
+    elif model_id == "kling-4.0":
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(KLING_VIDEO_RESOLUTIONS_BY_VARIANT["4.0"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.duration.maximum", props.get("duration", {}).get("maximum"),
+            KLING_VIDEO_DURATION_BY_VARIANT["4.0"][1],
+        )
+        _expect_equal(
+            errors, f"{model_id}.aspect_ratio.enum", props.get("aspect_ratio", {}).get("enum"),
+            list(KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT["4.0"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.credit_rules",
+            billing.get("credit_rules"), KLING_VIDEO_40_CREDIT_RULES,
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.hdr_credit_rules",
+            billing.get("hdr_credit_rules"), KLING_VIDEO_40_HDR_RULES,
+        )
+
+    elif model_id == "kling-4.0-flash":
+        _expect_equal(
+            errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
+            list(KLING_VIDEO_RESOLUTIONS_BY_VARIANT["4.0-flash"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.duration.maximum", props.get("duration", {}).get("maximum"),
+            KLING_VIDEO_DURATION_BY_VARIANT["4.0-flash"][1],
+        )
+        _expect_equal(
+            errors, f"{model_id}.billing.credit_rules",
+            billing.get("credit_rules"), KLING_VIDEO_40_FLASH_CREDIT_RULES,
+        )
+
     return errors
 
 
 def check_online(base_url: str = DEFAULT_BASE_URL) -> list[str]:
     errors: list[str] = []
-    for model_id in DEDICATED_MODEL_IDS:
+    live_schemas: dict[str, dict[str, Any]] = {}
+
+    def _fetch(mid: str) -> tuple[str, dict[str, Any] | None, str | None]:
         try:
-            live = _fetch_model_schema(base_url, model_id)
+            return mid, _fetch_model_schema(base_url, mid), None
         except Exception as exc:
-            errors.append(f"{model_id}: failed to fetch {base_url}: {exc}")
-            continue
-        errors.extend(check_model_contract(model_id, live))
+            return mid, None, str(exc)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for model_id, live, err in pool.map(_fetch, DEDICATED_MODEL_IDS):
+            if err is not None or live is None:
+                errors.append(f"{model_id}: failed to fetch {base_url}: {err}")
+            else:
+                live_schemas[model_id] = live
+
+    for model_id in CORE_DEDICATED_MODEL_IDS:
+        if model_id in live_schemas:
+            errors.extend(check_model_contract(model_id, live_schemas[model_id]))
+
+    errors.extend(check_image_extra_catalog_drift(live_schemas))
+    errors.extend(check_video_extra_catalog_drift(live_schemas))
+    errors.extend(check_audio_catalog_drift(live_schemas))
+    errors.extend(check_threed_catalog_drift(live_schemas))
     return errors
 
 

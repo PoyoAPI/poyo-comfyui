@@ -1,0 +1,107 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [80, 40],
+      "size": [540, 185],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "PoYo Hunyuan 3D — Text / Image / Multi-View to GLB Guide",
+      "properties": {},
+      "widgets_values": [
+        "1. Connect an image to image (plus optional back/left/right multi-view ports) for image-to-3d, OR disconnect image and enter a prompt for text-to-3d (note: image-to-3d omits prompt automatically when blank).\n2. Variants: v3.6 (latest PBR + textures), v3.1-pro (high detail), v3.1-rapid (fast preview).\n3. The primary .glb 3D mesh is downloaded to ComfyUI/output/poyo/ (see local_path); PoYo_SaveResultFile serves as the output sink so ComfyUI executes cleanly on both v0.32 and v0.49+.\n4. Connected images upload to PoYo temporary storage (72h TTL)."
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [80, 265],
+      "size": [315, 314],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [1]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "title": "Front View Image (Optional)",
+      "properties": {"Node name for S&R": "LoadImage"},
+      "widgets_values": ["example.png", "image"]
+    },
+    {
+      "id": 3,
+      "type": "PoYo_Hunyuan3D",
+      "pos": [460, 265],
+      "size": [440, 620],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {"name": "image", "type": "IMAGE", "link": 1},
+        {"name": "back_image", "type": "IMAGE", "link": null},
+        {"name": "left_image", "type": "IMAGE", "link": null},
+        {"name": "right_image", "type": "IMAGE", "link": null},
+        {"name": "top_image", "type": "IMAGE", "link": null},
+        {"name": "bottom_image", "type": "IMAGE", "link": null}
+      ],
+      "outputs": [
+        {"name": "file_url", "type": "STRING", "links": [2]},
+        {"name": "local_path", "type": "STRING", "links": null},
+        {"name": "task_id", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_Hunyuan3D"},
+      "widgets_values": [
+        "v3.6",
+        "",
+        "Normal",
+        true,
+        0,
+        "none",
+        "default",
+        "default",
+        false,
+        false,
+        false,
+        0.0,
+        false,
+        "",
+        5,
+        1200
+      ]
+    },
+    {
+      "id": 4,
+      "type": "PoYo_SaveResultFile",
+      "pos": [970, 265],
+      "size": [320, 140],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {"name": "file_url", "type": "STRING", "link": 2}
+      ],
+      "outputs": [
+        {"name": "local_path", "type": "STRING", "links": null}
+      ],
+      "title": "Save 3D GLB (Output Sink)",
+      "properties": {"Node name for S&R": "PoYo_SaveResultFile"},
+      "widgets_values": ["", "hunyuan3d_model.glb"]
+    }
+  ],
+  "links": [
+    [1, 2, 0, 3, 0, "IMAGE"],
+    [2, 3, 0, 4, 0, "STRING"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "version": 0.4
+}

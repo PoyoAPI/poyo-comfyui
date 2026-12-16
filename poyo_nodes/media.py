@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from .client import PoYoClient, PoYoError
 
 MAX_DECODE_PIXELS = 80_000_000
+MAX_BATCH_DECODE_PIXELS = 160_000_000
 UPLOAD_RATE_LIMIT_COUNT = 10
 UPLOAD_RATE_LIMIT_WINDOW_SECONDS = 60.0
 MAX_UPLOAD_RETRY_AFTER_SECONDS = 65.0
@@ -119,18 +120,12 @@ def _has_alpha_or_transparency(source: Any) -> bool:
     return False
 
 
-def bytes_to_image_and_mask_and_rgba(
+def _decode_image_arrays(
     content: bytes,
     *,
     max_pixels: int = MAX_DECODE_PIXELS,
 ) -> tuple[Any, Any, Any]:
-    """Decode image bytes into ComfyUI (rgb_image, mask, rgba_image) tensors.
-
-    - rgb_image:  [1, H, W, 3] float32 in [0, 1]
-    - mask:       [1, H, W]    float32 in [0, 1], ComfyUI convention M = 1.0 - alpha
-                  (transparent = 1.0, opaque = 0.0; matches LoadImage / JoinImageWithAlpha)
-    - rgba_image: [1, H, W, 4] float32 in [0, 1] (alpha preserved for direct SaveImage/PreviewImage)
-    """
+    """Decode single image bytes into (rgb [H,W,3], mask [H,W], rgba [H,W,4]) float32 arrays."""
     import numpy as np
     from PIL import Image, ImageOps
 
@@ -165,11 +160,111 @@ def bytes_to_image_and_mask_and_rgba(
             ones = np.ones((h, w, 1), dtype=np.float32)
             rgba_arr = np.ascontiguousarray(np.concatenate((rgb_arr, ones), axis=-1))
             mask_arr = np.zeros((h, w), dtype=np.float32)
+    return rgb_arr, mask_arr, rgba_arr
 
+
+def bytes_to_image_and_mask_and_rgba(
+    content: bytes,
+    *,
+    max_pixels: int = MAX_DECODE_PIXELS,
+) -> tuple[Any, Any, Any]:
+    """Decode image bytes into ComfyUI (rgb_image, mask, rgba_image) tensors.
+
+    - rgb_image:  [1, H, W, 3] float32 in [0, 1]
+    - mask:       [1, H, W]    float32 in [0, 1], ComfyUI convention M = 1.0 - alpha
+                  (transparent = 1.0, opaque = 0.0; matches LoadImage / JoinImageWithAlpha)
+    - rgba_image: [1, H, W, 4] float32 in [0, 1] (alpha preserved for direct SaveImage/PreviewImage)
+    """
+    rgb_arr, mask_arr, rgba_arr = _decode_image_arrays(content, max_pixels=max_pixels)
     rgb_tensor = _tensor_from_numpy(rgb_arr)[None,]
     mask_tensor = _tensor_from_numpy(mask_arr)[None,]
     rgba_tensor = _tensor_from_numpy(rgba_arr)[None,]
     return rgb_tensor, mask_tensor, rgba_tensor
+
+
+def bytes_list_to_image_batch(
+    contents: list[bytes],
+    *,
+    max_single_pixels: int = MAX_DECODE_PIXELS,
+    max_total_pixels: int = MAX_BATCH_DECODE_PIXELS,
+) -> tuple[Any, Any, Any]:
+    """Decode 1..N images into stacked ComfyUI (rgb [N,H,W,3], mask [N,H,W], rgba [N,H,W,4]).
+
+    Validates cumulative decoded pixels before allocating tensors to prevent OOM.
+    If frames have mixed dimensions (e.g., sequential series), center-pads smaller frames
+    with transparent alpha rather than distorting aspect ratios.
+    """
+    import numpy as np
+    from PIL import Image
+
+    if not contents:
+        raise PoYoError("No image files returned to decode.")
+
+    total_pixels = 0
+    for idx, raw in enumerate(contents, start=1):
+        with Image.open(io.BytesIO(raw)) as probe:
+            w, h = probe.size
+            if w <= 0 or h <= 0:
+                raise PoYoError(f"Decoded image #{idx} has invalid dimensions.")
+            px = w * h
+            if px > max_single_pixels:
+                raise PoYoError(
+                    f"Decoded image #{idx} ({w}x{h} = {px} px) exceeds per-image safety limit "
+                    f"of {max_single_pixels} pixels."
+                )
+            total_pixels += px
+            if total_pixels > max_total_pixels:
+                raise PoYoError(
+                    f"Batch total decoded pixels ({total_pixels} px across {len(contents)} images) "
+                    f"exceeds safety limit of {max_total_pixels} pixels. Lower 'n' or resolution."
+                )
+
+    decoded = [_decode_image_arrays(raw, max_pixels=max_single_pixels) for raw in contents]
+    max_h = max(arr[0].shape[0] for arr in decoded)
+    max_w = max(arr[0].shape[1] for arr in decoded)
+    if len(decoded) * max_h * max_w > max_total_pixels:
+        raise PoYoError(
+            f"Padded batch size ({len(decoded)}x{max_w}x{max_h}) exceeds safety limit "
+            f"of {max_total_pixels} pixels."
+        )
+
+    rgb_list: list[Any] = []
+    mask_list: list[Any] = []
+    rgba_list: list[Any] = []
+    for rgb_arr, mask_arr, rgba_arr in decoded:
+        h, w = rgb_arr.shape[:2]
+        if (h, w) == (max_h, max_w):
+            rgb_list.append(rgb_arr)
+            mask_list.append(mask_arr)
+            rgba_list.append(rgba_arr)
+        else:
+            pad_rgb = np.zeros((max_h, max_w, 3), dtype=np.float32)
+            pad_mask = np.ones((max_h, max_w), dtype=np.float32)
+            pad_rgba = np.zeros((max_h, max_w, 4), dtype=np.float32)
+            y0 = (max_h - h) // 2
+            x0 = (max_w - w) // 2
+            pad_rgb[y0 : y0 + h, x0 : x0 + w] = rgb_arr
+            pad_mask[y0 : y0 + h, x0 : x0 + w] = mask_arr
+            pad_rgba[y0 : y0 + h, x0 : x0 + w] = rgba_arr
+            rgb_list.append(pad_rgb)
+            mask_list.append(pad_mask)
+            rgba_list.append(pad_rgba)
+
+    rgb_batch = np.ascontiguousarray(np.stack(rgb_list, axis=0))
+    mask_batch = np.ascontiguousarray(np.stack(mask_list, axis=0))
+    rgba_batch = np.ascontiguousarray(np.stack(rgba_list, axis=0))
+    return (
+        _tensor_from_numpy(rgb_batch),
+        _tensor_from_numpy(mask_batch),
+        _tensor_from_numpy(rgba_batch),
+    )
+
+
+def create_comfy_video_output(local_path: str) -> Any:
+    """Wrap a saved local video file in ComfyUI V3's native VideoFromFile object."""
+    from comfy_api.v0_0_2 import InputImpl
+
+    return InputImpl.VideoFromFile(local_path)
 
 
 def collect_reference_images(*port_inputs: Any, max_count: int) -> list[Any]:

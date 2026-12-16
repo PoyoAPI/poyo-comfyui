@@ -25,6 +25,7 @@ WAITING_STATUSES = frozenset({"not_started", "running"})
 TERMINAL_STATUSES = frozenset({"finished", "failed"})
 SUCCESS_BUSINESS_CODES = frozenset({0, 200, "0", "200"})
 DEFAULT_MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024
+DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES = 500 * 1024 * 1024
 MAX_DOWNLOAD_REDIRECTS = 5
 RECENT_TASKS_PATH = Path.home() / ".poyo" / "comfyui-recent-tasks.jsonl"
 MAX_RECENT_TASKS = 50
