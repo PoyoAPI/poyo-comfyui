@@ -16,3 +16,4 @@ jobs:
       - run: ruff check .
       - run: pytest
       - run: python -m compileall -q .
+      - run: python scripts/check_catalog_drift.py --offline

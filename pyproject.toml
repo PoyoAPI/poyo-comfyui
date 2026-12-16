@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poyo-nodes"
-version = "0.1.0"
+version = "0.2.0"
 description = "Official PoYo AI model nodes for ComfyUI"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,7 +22,7 @@ Documentation = "https://github.com/PoyoAPI/poyo-comfyui#readme"
 "Bug Tracker" = "https://github.com/PoyoAPI/poyo-comfyui/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0", "ruff>=0.8"]
+dev = ["pytest>=8.0", "ruff>=0.8", "pillow>=10.0", "numpy>=1.24"]
 
 [tool.comfy]
 PublisherId = "poyo"
@@ -32,8 +32,12 @@ requires-comfyui = ">=0.32.0"
 [tool.setuptools]
 packages = ["poyo_nodes"]
 
+[tool.setuptools.package-data]
+poyo_nodes = ["catalog_snapshot.json"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [tool.ruff]
 target-version = "py310"

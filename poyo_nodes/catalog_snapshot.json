@@ -1,0 +1,2043 @@
+{
+  "snapshot_date": "2026-12-16",
+  "count": 291,
+  "items": [
+    {
+      "model_id": "add-instrumental",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "add-instrumental",
+      "status": "stable"
+    },
+    {
+      "model_id": "add-vocals",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "add-vocals",
+      "status": "stable"
+    },
+    {
+      "model_id": "boost-music-style",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "boost-music-style",
+      "status": "stable"
+    },
+    {
+      "model_id": "bria-rmbg-3.0",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Bria RMBG 3.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-fable-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-fable-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-fable-5-1",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-fable-5-1",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-fable-5-2",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-fable-5-2",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-haiku-4-5-20251001",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-haiku-4-5-20251001",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "Claude Haiku 5.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-4-5-20251101",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-4-5-20251101",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-4-6",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-4-6",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-4-7",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-4-7",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-4-7-thinking",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-4-7-thinking",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-4-8",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-4-8",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-opus-5-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-opus-5-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-sonnet-4-5-20250929",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-sonnet-4-5-20250929",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-sonnet-4-6",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-sonnet-4-6",
+      "status": "stable"
+    },
+    {
+      "model_id": "claude-sonnet-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "claude-sonnet-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "convert-to-wav",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "WAV Conversion",
+      "status": "stable"
+    },
+    {
+      "model_id": "create-music-video",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "Music Video Generation",
+      "status": "stable"
+    },
+    {
+      "model_id": "deepseek-flash",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "deepseek-flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "deepseek-v4-flash",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "deepseek-v4-flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "deepseek-v4-pro",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "deepseek-v4-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-music",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "elevenlabs-music",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-scribe-v2",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "ElevenLabs Scribe v2",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-tts-turbo-2-5",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "elevenlabs-tts-turbo-2-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-v3-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "elevenlabs-v3-tts",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-v4-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "ElevenLabs V4 TTS",
+      "status": "stable"
+    },
+    {
+      "model_id": "elevenlabs-v4-turbo-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "ElevenLabs V4 Turbo TTS",
+      "status": "stable"
+    },
+    {
+      "model_id": "extend-music",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "music-extension",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-2-flex",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "flux-2-flex",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-2-flex-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "flux-2-flex-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-2-pro",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "flux-2-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-2-pro-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "flux-2-pro-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3-klein",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Flux 3 Klein",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3-klein-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Flux 3 Klein Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3-max/image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Max Image to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3-max/keyframes-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Max Keyframes to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3-max/text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Max Text to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3.1-fast/text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3.1 Fast Text to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3.1/image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3.1 Image to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3.1/reference-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3.1 Reference to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3.1/text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3.1 Text to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3/extend-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Extend Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3/first-last-frame-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 First Last Frame to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3/image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Image to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3/keyframes-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Keyframes to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-3/text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Flux 3 Text to Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-dev",
+      "category": "image",
+      "service_type": "generate",
+      "title": "flux-dev",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-kontext-max",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "flux-kontext-max",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-kontext-max-edit",
+      "category": "image_tools",
+      "service_type": "generate",
+      "title": "flux-kontext-max-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-kontext-pro",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "flux-kontext-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-kontext-pro-edit",
+      "category": "image_tools",
+      "service_type": "generate",
+      "title": "flux-kontext-pro-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "flux-schnell",
+      "category": "image",
+      "service_type": "generate",
+      "title": "flux-schnell",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3-1-flash-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "gemini-3-1-flash-tts",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3-flash-preview",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3-flash-preview",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3-pro-preview",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3-pro-preview",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.1-pro-preview",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3.1-pro-preview",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.5-flash",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3.5-flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.7-flash",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3.7-flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.8-flash",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-3.8-flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.8-flash-lite-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Gemini 3.8 Flash Lite TTS",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-3.8-flash-tts",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Gemini 3.8 Flash TTS",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-4-argon",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-4-carbon",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-4-carbon",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gemini-4-neon",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-omni-1.1-flash",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Gemini Omni 1.1 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "gemini-omni-1.2-flash",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Gemini Omni 1.2 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-lyrics",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "ai-music-lyrics-generator",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-mashup",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Generate Mashup",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-midi",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "generate-midi",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-music",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "ai-music-generator",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-music-cover",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "Generate Music Cover",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-persona",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "generate-persona",
+      "status": "stable"
+    },
+    {
+      "model_id": "generate-sounds",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "Generate Sounds",
+      "status": "stable"
+    },
+    {
+      "model_id": "get-timestamped-lyrics",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "ai-music-timestamped-lyrics-generator",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-4o-image",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "gpt-4o-image",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-4o-image-edit",
+      "category": "image_tools",
+      "service_type": "generate",
+      "title": "gpt-4o-image-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5-6-luna",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5-6-luna",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5-6-sol",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5-6-sol",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5-6-terra",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5-6-terra",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5.4",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5.4",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-5.5",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-5.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6-astra",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6-astra",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6-luna",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6-luna",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6-sol",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6-sol",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6.1-sol",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6.1-sol",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6.1-terra",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6.2-astra",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6.2-astra",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "gpt-6.2-sol",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-6.3-astra",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "GPT-6.3 Astra",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1-edit-official",
+      "category": "image",
+      "service_type": "generate",
+      "title": "gpt-image-1-edit-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1-official",
+      "category": "image",
+      "service_type": "generate",
+      "title": "gpt-image-1-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1.5",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "gpt-image-1.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1.5-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "gpt-image-1.5-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1.5-edit-official",
+      "category": "image",
+      "service_type": "generate",
+      "title": "gpt-image-1.5-edit-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-1.5-official",
+      "category": "image",
+      "service_type": "generate",
+      "title": "gpt-image-1.5-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "gpt-image-2",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "gpt-image-2-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.5-fixed",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.5 Fixed",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.5-flare",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.5 Flare",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.5-sunburst",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.5 Sunburst",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.6-fixed",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.6 Fixed",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.6-flare",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.6 Flare",
+      "status": "stable"
+    },
+    {
+      "model_id": "gpt-image-2.6-sunburst",
+      "category": "image",
+      "service_type": "generate",
+      "title": "GPT Image 2.6 Sunburst",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-4.6",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "grok-4.6",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-4.7",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "grok-4.7",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-imagine",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "grok-imagine",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-imagine-image",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "grok-imagine-image",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-imagine-image-2.0",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Grok Imagine Image 2.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-imagine-image-quality",
+      "category": "image",
+      "service_type": "generate",
+      "title": "grok-imagine-image-quality",
+      "status": "stable"
+    },
+    {
+      "model_id": "grok-imagine-video-1.5",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Grok Imagine Video 1.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "h3-max",
+      "category": "video",
+      "service_type": "generate",
+      "title": "H3 Max",
+      "status": "stable"
+    },
+    {
+      "model_id": "h3-max-turbo",
+      "category": "video",
+      "service_type": "generate",
+      "title": "H3 Max Turbo",
+      "status": "stable"
+    },
+    {
+      "model_id": "hailuo-02",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "hailuo-02",
+      "status": "stable"
+    },
+    {
+      "model_id": "hailuo-02-pro",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "hailuo-02-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "hailuo-03",
+      "category": "video",
+      "service_type": "generate",
+      "title": "hailuo-03",
+      "status": "stable"
+    },
+    {
+      "model_id": "hailuo-2.3",
+      "category": "video",
+      "service_type": "generate",
+      "title": "hailuo-2.3",
+      "status": "stable"
+    },
+    {
+      "model_id": "happy-horse",
+      "category": "video",
+      "service_type": "generate",
+      "title": "happy-horse",
+      "status": "stable"
+    },
+    {
+      "model_id": "happy-horse-1.1",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Happy Horse 1.1",
+      "status": "stable"
+    },
+    {
+      "model_id": "happywan",
+      "category": "video",
+      "service_type": "generate",
+      "title": "HappyWan",
+      "status": "stable"
+    },
+    {
+      "model_id": "happywan-prime",
+      "category": "video",
+      "service_type": "generate",
+      "title": "HappyWan Prime",
+      "status": "stable"
+    },
+    {
+      "model_id": "heygen-avatar-6",
+      "category": "video",
+      "service_type": "generate",
+      "title": "HeyGen Avatar 6",
+      "status": "stable"
+    },
+    {
+      "model_id": "heygen-avatar-6-turbo",
+      "category": "video",
+      "service_type": "generate",
+      "title": "HeyGen Avatar 6 Turbo",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.1/pro/image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D v3.1 Pro Image to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.1/pro/text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D v3.1 Pro Text to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.1/rapid/image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D v3.1 Rapid Image to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.1/rapid/text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D v3.1 Rapid Text to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.6/image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D 3.6 Image to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "hunyuan-3d/v3.6/text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Hunyuan 3D 3.6 Text to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-v4.5",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram V4.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-v4.5-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram V4.5 Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-v4.6",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram V4.6",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-v4.6-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram V4.6 Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-vector-1.0/image-to-vector",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram Vector 1.0 Image to Vector",
+      "status": "stable"
+    },
+    {
+      "model_id": "ideogram-vector-1.0/text-to-vector",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Ideogram Vector 1.0 Text to Vector",
+      "status": "stable"
+    },
+    {
+      "model_id": "kimi-k3",
+      "category": "chat",
+      "service_type": "chat",
+      "title": "kimi-k3",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-1.6/pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-1.6/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-1.6/standard",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-1.6/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-2.1/pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-2.1/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-2.1/standard",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-2.1/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-2.5-turbo-pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-2.5-turbo-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-2.6",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "kling-2.6",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-2.6-motion-control",
+      "category": "video2video",
+      "service_type": "generate",
+      "title": "kling-2.6-motion-control",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0-motion-control",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-3.0-motion-control",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0-turbo/pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-3.0-turbo/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0-turbo/standard",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-3.0-turbo/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0/4K",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-3.0/4K",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0/pro",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "kling-3.0/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-3.0/standard",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "kling-3.0/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-4.0",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Kling 4.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-4.0-flash",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Kling 4.0 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-4.0-image",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Kling Image 4.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-4.0-long-image",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Kling Image 4.0 Long Image",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-4.5-preview",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Kling 4.5 Preview",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-avatar-2.0/pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-avatar-2.0/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-avatar-2.0/standard",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-avatar-2.0/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o1-image-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "kling-o1-image-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o3-image",
+      "category": "image",
+      "service_type": "generate",
+      "title": "kling-o3-image",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o3-image-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "kling-o3-image-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o3/4K",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-o3/4K",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o3/pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-o3/pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "kling-o3/standard",
+      "category": "video",
+      "service_type": "generate",
+      "title": "kling-o3/standard",
+      "status": "stable"
+    },
+    {
+      "model_id": "ltx-2.5-fast",
+      "category": "video",
+      "service_type": "generate",
+      "title": "LTX 2.5 Fast",
+      "status": "stable"
+    },
+    {
+      "model_id": "ltx-2.5-pro",
+      "category": "video",
+      "service_type": "generate",
+      "title": "LTX 2.5 Pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "magi-2",
+      "category": "video",
+      "service_type": "generate",
+      "title": "MAGI-2",
+      "status": "stable"
+    },
+    {
+      "model_id": "mai-image-2.6",
+      "category": "image",
+      "service_type": "generate",
+      "title": "MAI Image 2.6",
+      "status": "stable"
+    },
+    {
+      "model_id": "mai-image-2.6-flash",
+      "category": "image",
+      "service_type": "generate",
+      "title": "MAI Image 2.6 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "mai-image-2.7",
+      "category": "image",
+      "service_type": "generate",
+      "title": "MAI Image 2.7",
+      "status": "stable"
+    },
+    {
+      "model_id": "mai-image-2.7-flash",
+      "category": "image",
+      "service_type": "generate",
+      "title": "MAI Image 2.7 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-6-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "meshy-6-image-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-6-multi-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "meshy-6-multi-image-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-6-text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "meshy-6-text-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-7.1-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Meshy 7.1 Image to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-7.1-multi-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Meshy 7.1 Multi Image to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "meshy-7.1-text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "Meshy 7.1 Text to 3D",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-blend",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Blend",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-describe",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Describe",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-inpaint",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Inpaint",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-pan",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Pan",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-remix",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Remix",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-reroll",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Reroll",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-upscale",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Upscale",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-variation",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Variation",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Midjourney Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "midjourney-zoom",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Midjourney Zoom",
+      "status": "stable"
+    },
+    {
+      "model_id": "minimax-h3-image",
+      "category": "image",
+      "service_type": "generate",
+      "title": "MiniMax H3 Image",
+      "status": "stable"
+    },
+    {
+      "model_id": "minimax-music-2.6",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "minimax-music-2.6",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "nano-banana",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "nano-banana-2",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "nano-banana-2-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-lite",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-2-lite",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-lite-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-2-lite-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-new",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "nano-banana-2-new",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-new-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "nano-banana-2-edit-new",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-official",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-2-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2-official-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-2-official-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-2.1",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "Nano Banana 2.1",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-3",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Nano Banana 3",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-edit",
+      "category": "img2img",
+      "service_type": "generate",
+      "title": "nano-banana-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-pro",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "nano-banana-pro-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "nano-banana-pro-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "omni-flash",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Omni Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "omni-moderation-latest",
+      "category": "moderation",
+      "service_type": "generate",
+      "title": "Omni Moderation",
+      "status": "stable"
+    },
+    {
+      "model_id": "omnihuman-2.0",
+      "category": "video",
+      "service_type": "generate",
+      "title": "OmniHuman 2.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "pixverse-v6-max",
+      "category": "video",
+      "service_type": "generate",
+      "title": "PixVerse V6 Max",
+      "status": "stable"
+    },
+    {
+      "model_id": "poyo-ai/image-translator",
+      "category": "translate",
+      "service_type": "generate",
+      "title": "poyo-ai/image-translator",
+      "status": "stable"
+    },
+    {
+      "model_id": "poyo-ai/video-background-removal",
+      "category": "video",
+      "service_type": "generate",
+      "title": "poyo-ai/video-background-removal",
+      "status": "stable"
+    },
+    {
+      "model_id": "poyo-ai/video-translator",
+      "category": "translate",
+      "service_type": "generate",
+      "title": "poyo-ai/video-translator",
+      "status": "stable"
+    },
+    {
+      "model_id": "poyo-ai/video-upscaler",
+      "category": "video",
+      "service_type": "generate",
+      "title": "poyo-ai/video-upscaler",
+      "status": "stable"
+    },
+    {
+      "model_id": "qwen-image-2.1",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Qwen Image 2.1",
+      "status": "stable"
+    },
+    {
+      "model_id": "qwen-image-3",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Qwen Image 3",
+      "status": "stable"
+    },
+    {
+      "model_id": "qwen-image-3-pro",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Qwen Image 3 Pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "recraft-v4.1",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Recraft V4.1",
+      "status": "stable"
+    },
+    {
+      "model_id": "recraft-v4.1-flash",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Recraft V4.1 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "recraft-v4.1-pro",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Recraft V4.1 Pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "recraft-v4.1-pro-vector",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Recraft V4.1 Pro Vector",
+      "status": "stable"
+    },
+    {
+      "model_id": "recraft-v4.1-vector",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Recraft V4.1 Vector",
+      "status": "stable"
+    },
+    {
+      "model_id": "replace-section",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "replace-section",
+      "status": "stable"
+    },
+    {
+      "model_id": "runway-gen-4.5",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Gen-4.5 Video",
+      "status": "stable"
+    },
+    {
+      "model_id": "seed-audio-1.5",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Seed Audio 1.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "seed-audio-1.5-stem-separation",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Seed Audio 1.5 Stem Separation",
+      "status": "stable"
+    },
+    {
+      "model_id": "seed-audio-1.5-video-dubbing",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Seed Audio 1.5 Video Dubbing",
+      "status": "stable"
+    },
+    {
+      "model_id": "seed-audio-1.5-video-translation",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Seed Audio 1.5 Video Translation",
+      "status": "stable"
+    },
+    {
+      "model_id": "seed-tts-3.0",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "Seed TTS 3.0",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-1.0-pro",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "seedance-1.0-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-2",
+      "category": "video",
+      "service_type": "generate",
+      "title": "seedance-2",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-2-fast",
+      "category": "video",
+      "service_type": "generate",
+      "title": "seedance-2-fast",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-2-mini",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Seedance 2 Mini",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-2.5",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Seedance 2.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedance-2.5-flash",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Seedance 2.5 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-4",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "seedream-4",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-4-edit",
+      "category": "image_tools",
+      "service_type": "generate",
+      "title": "seedream-4-edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-4.5",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 4.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-4.5-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 4.5 Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-flash",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Flash",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-flash-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Flash Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-lite",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Lite",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-lite-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Lite Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-pro",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.0-pro-edit",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.0 Pro Edit",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.5",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.5",
+      "status": "stable"
+    },
+    {
+      "model_id": "seedream-5.5-layerize",
+      "category": "image",
+      "service_type": "generate",
+      "title": "Seedream 5.5 Layerize",
+      "status": "stable"
+    },
+    {
+      "model_id": "separate-vocals",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "Vocal Removal(separate-vocals)",
+      "status": "stable"
+    },
+    {
+      "model_id": "stem-split",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "Vocal Removal(stem-split)",
+      "status": "stable"
+    },
+    {
+      "model_id": "suno-voice-check",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Suno Voice Check",
+      "status": "stable"
+    },
+    {
+      "model_id": "suno-voice-generate",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Suno Voice Generate",
+      "status": "stable"
+    },
+    {
+      "model_id": "suno-voice-regenerate",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Suno Voice Regenerate",
+      "status": "stable"
+    },
+    {
+      "model_id": "suno-voice-validate",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Suno Voice Validate",
+      "status": "stable"
+    },
+    {
+      "model_id": "sync-lipsync-3",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Sync Lipsync 3",
+      "status": "stable"
+    },
+    {
+      "model_id": "tripo3d-h3.1-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "tripo3d-h3.1-image-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "tripo3d-h3.1-multiview-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "tripo3d-h3.1-multiview-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "tripo3d-h3.1-text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "tripo3d-h3.1-text-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "tripo3d-p1-image-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "tripo3d-p1-image-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "tripo3d-p1-text-to-3d",
+      "category": "3d",
+      "service_type": "generate",
+      "title": "tripo3d-p1-text-to-3d",
+      "status": "stable"
+    },
+    {
+      "model_id": "upload-and-cover-audio",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "music-upload-cover",
+      "status": "stable"
+    },
+    {
+      "model_id": "upload-and-extend-audio",
+      "category": "text2audio",
+      "service_type": "generate",
+      "title": "music-upload-extend",
+      "status": "stable"
+    },
+    {
+      "model_id": "upload-and-separate-vocals",
+      "category": "audio2audio",
+      "service_type": "generate",
+      "title": "Music Source Separation",
+      "status": "stable"
+    },
+    {
+      "model_id": "veo3.1-extend",
+      "category": "video",
+      "service_type": "generate",
+      "title": "veo3.1-extend",
+      "status": "stable"
+    },
+    {
+      "model_id": "veo3.1-fast-official",
+      "category": "video",
+      "service_type": "generate",
+      "title": "veo3.1-fast-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "veo3.1-lite",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "veo3.1-lite",
+      "status": "stable"
+    },
+    {
+      "model_id": "veo3.1-lite-official",
+      "category": "video",
+      "service_type": "generate",
+      "title": "veo3.1-lite-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "veo3.1-quality-official",
+      "category": "video",
+      "service_type": "generate",
+      "title": "veo3.1-quality-official",
+      "status": "stable"
+    },
+    {
+      "model_id": "vidu-q4",
+      "category": "video",
+      "service_type": "generate",
+      "title": "Vidu Q4",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan-2.7-image",
+      "category": "image",
+      "service_type": "generate",
+      "title": "wan-2.7-image",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan-2.7-image-pro",
+      "category": "image",
+      "service_type": "generate",
+      "title": "wan-2.7-image-pro",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan-animate-move",
+      "category": "video2video",
+      "service_type": "generate",
+      "title": "wan-animate-move",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan-animate-replace",
+      "category": "video2video",
+      "service_type": "generate",
+      "title": "wan-animate-replace",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.2-image-to-video-fast",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.2-image-to-video-fast",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.2-text-to-video-fast",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.2-text-to-video-fast",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.5-image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.5-image-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.5-text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.5-text-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.6-image-to-video",
+      "category": "img2vid",
+      "service_type": "generate",
+      "title": "wan2.6-image-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.6-text-to-video",
+      "category": "text2vid",
+      "service_type": "generate",
+      "title": "wan2.6-text-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.6-video-to-video",
+      "category": "video2video",
+      "service_type": "generate",
+      "title": "wan2.6-video-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.7-edit-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.7-edit-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.7-image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.7-image-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.7-reference-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.7-reference-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan2.7-text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan2.7-text-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-image-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-prime-image-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-prime-image-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-prime-reference-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-prime-reference-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-prime-text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-prime-text-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-reference-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-reference-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "wan3.0-text-to-video",
+      "category": "video",
+      "service_type": "generate",
+      "title": "wan3.0-text-to-video",
+      "status": "stable"
+    },
+    {
+      "model_id": "xai-tts-1",
+      "category": "audio",
+      "service_type": "generate",
+      "title": "xai-tts-1",
+      "status": "stable"
+    },
+    {
+      "model_id": "z-image",
+      "category": "text2img",
+      "service_type": "generate",
+      "title": "z-image",
+      "status": "stable"
+    }
+  ]
+}

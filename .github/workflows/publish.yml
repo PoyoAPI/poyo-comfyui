@@ -7,7 +7,21 @@ on:
       - "v*"
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest
+      - run: python -m compileall -q .
+      - run: python scripts/check_catalog_drift.py --offline
+
   publish:
+    needs: verify
     runs-on: ubuntu-latest
     permissions:
       contents: read

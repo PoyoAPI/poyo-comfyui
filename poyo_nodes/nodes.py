@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from typing import Any
 
 from comfy_api.v0_0_2 import ComfyAPI, ComfyExtension, io, ui
@@ -20,6 +21,7 @@ from .media import (
 
 api = ComfyAPI()
 CATEGORY = "PoYo AI"
+logger = logging.getLogger("poyo_nodes")
 
 
 def _json(value: object) -> str:
@@ -518,7 +520,7 @@ class PoYoChat(io.ComfyNode):
 
 class PoYoExtension(ComfyExtension):
     async def get_node_list(self) -> list[type[io.ComfyNode]]:
-        return [
+        legacy_nodes: list[type[io.ComfyNode]] = [
             PoYoSubmitJob,
             PoYoGetJobStatus,
             PoYoAwaitJob,
@@ -530,6 +532,15 @@ class PoYoExtension(ComfyExtension):
             PoYoSaveResultFile,
             PoYoChat,
         ]
+        try:
+            from .model_nodes import MODEL_NODE_CLASSES
+
+            return [*legacy_nodes, *MODEL_NODE_CLASSES]
+        except Exception:
+            logger.exception(
+                "Failed to load dedicated PoYo model nodes; continuing with legacy nodes only."
+            )
+            return legacy_nodes
 
 
 async def comfy_entrypoint() -> PoYoExtension:

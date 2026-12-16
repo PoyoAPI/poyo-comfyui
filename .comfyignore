@@ -1,5 +1,9 @@
 tests/
+scripts/
 .github/
+.venv/
 .pytest_cache/
 .ruff_cache/
+__pycache__/
 *.pyc
+*.egg-info/
