@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 
 from poyo_nodes import client as client_mod
+from poyo_nodes.catalog_specs import CONTRACTS, VIDEO_IDS
 from poyo_nodes.client import PoYoError
 from poyo_nodes.config import PoYoConfig
 from poyo_nodes.video_specs_extra import (
@@ -1040,12 +1041,12 @@ def _build_valid_extra_schemas() -> dict[str, dict[str, Any]]:
 
 
 def test_video_extra_catalog_drift_check() -> None:
-    assert len(VIDEO_EXTRA_DEDICATED_MODEL_IDS) == 16
-    valid = _build_valid_extra_schemas()
+    assert len(VIDEO_EXTRA_DEDICATED_MODEL_IDS) == 20
+    valid = _build_valid_extra_schemas() | {m: CONTRACTS[m] for m in VIDEO_IDS}
     assert check_video_extra_catalog_drift(valid) == []
 
     # Mutate several contracts to verify drift detection fires cleanly.
-    mutated = _build_valid_extra_schemas()
+    mutated = _build_valid_extra_schemas() | {m: CONTRACTS[m] for m in VIDEO_IDS}
     mutated.pop("runway-gen-4.5")
     mutated["seedance-2.5-flash"]["input_schema"]["properties"]["resolution"]["enum"] = ["480p"]
     mutated["flux-3.1/reference-to-video"]["input_schema"]["properties"][

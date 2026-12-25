@@ -1,7 +1,7 @@
 # PoYo AI nodes for ComfyUI
 
-Official ComfyUI V3 nodes for the PoYo model catalog — **39 nodes total** (**29 dedicated flagship
-nodes covering 78 live models** across Image, Image Tools, Video, Audio/Music/TTS, 3D, and Account,
+Official ComfyUI V3 nodes for the PoYo model catalog — **45 nodes total** (**35 dedicated
+nodes covering 97 live models** across Image, Image Tools, Video, Audio/Music/TTS, 3D, and Account,
 plus **10 backwards-compatible general-purpose nodes** covering the entire PoYo catalog). The node
 pack calls PoYo's existing REST endpoints directly; it does not introduce another job API or
 another task-state model.
@@ -49,7 +49,11 @@ node fields.
 
 ## Nodes
 
-### Dedicated image & cutout nodes (12 nodes · 30 models)
+Version 0.2.2 bundles [313 catalog entries](https://api.poyo.ai/v1/catalog/models) as of
+2026-12-25. The [API manuals](https://docs.poyo.ai/llms.txt) describe the media requirements
+and mode-specific limits. Chat models use the general PoYo Chat node.
+
+### Dedicated image & cutout nodes (13 nodes · 33 models)
 
 Native ComfyUI dropdowns, sliders, multi-image reference sockets (`image_1`..`image_4`, plus
 batch and `list[IMAGE]` support), pre-upload parameter validation, and uniform 6-port transparency
@@ -65,13 +69,14 @@ is uploaded to PoYo temporary storage (72h TTL) before generation.
 | **PoYo Kling 4.0 Image** (`PoYo_Kling4Image`) | `PoYo AI/Image` | `kling-4.0-image`: 2K–8K, multi-image batch (`n=1..9` single or `2..10` `enable_sequential` storyboard), up to 10 refs, 160M total batch pixel guard. |
 | **PoYo Seedream 5.5** (`PoYo_Seedream55`) | `PoYo AI/Image` | `seedream-5.5`: 1K/1.5K/2K, up to 10 refs, native transparent PNG, safety filter toggle. |
 | **PoYo Qwen Image 3** (`PoYo_QwenImage3`) | `PoYo AI/Image` | `qwen-image-3` / `qwen-image-3-pro`: 1K–2K, negative prompt, seed, `prompt_extend`, up to 3 refs. |
-| **PoYo FLUX Image** (`PoYo_FluxImage`) | `PoYo AI/Image` | `flux-3-klein[-edit]`, `flux-2-pro[-edit]`, `flux-2-flex[-edit]`: auto `-edit` routing, custom `WxH` + resolution tier on `3-klein` (`n=1..4` batch output), up to 8 refs. |
+| **PoYo FLUX Image** (`PoYo_FluxImage`) | `PoYo AI/Image` | [FLUX 3.1 Image](https://docs.poyo.ai/api-manual/image-series/flux-3-1-image) and Fast use variants `3.1` and `3.1-fast` for generation and editing with up to 10 refs, 1K–4K, JPEG or PNG. `flux-3-klein[-edit]`, `flux-2-pro[-edit]`, `flux-2-flex[-edit]`: auto `-edit` routing, custom `WxH` + resolution tier on `3-klein` (`n=1..4` batch output), 10 refs on Klein and 8 on FLUX 2. |
+| **PoYo Muse Image 2** (`PoYo_MuseImage2`) | `PoYo AI/Image` | [Muse Image 2](https://docs.poyo.ai/api-manual/image-series/muse-image-2) supports 1K or 2K, PNG/JPEG/WebP and up to 10 images in `reference_images`. |
 | **PoYo Grok Imagine Image** (`PoYo_GrokImage`) | `PoYo AI/Image` | `grok-imagine-image-2.0` / `quality`: `aspect_ratio`, 1K–2K, `n=1..4` batch output, up to 3 refs. |
 | **PoYo Recraft v4.1** (`PoYo_Recraft4`) | `PoYo AI/Image` | `recraft-v4.1` / `pro` / `flash`: design-oriented generation with hex brand palette (`colors`, `background_color`). |
 | **PoYo Ideogram v4.6** (`PoYo_Ideogram`) | `PoYo AI/Image` | `ideogram-v4.6` / `ideogram-v4.6-edit`: auto `-edit` routing, `n=1..8` batch output, transparent background, binary mask (`black=edit`, `white=keep`), `edit_precision`, `context_window`, style refs. |
 | **PoYo Remove Background (Bria 3.0)** (`PoYo_BriaRmbg3`) | `PoYo AI/Image Tools` | `bria-rmbg-3.0`: one-click transparent PNG cutout with optional subject prompt (`<=2000` chars). Fixed price: `3.6` credits/image. |
 
-### Dedicated video nodes (8 nodes · 22 models)
+### Dedicated video nodes (11 nodes · 26 models)
 
 All dedicated video nodes output ComfyUI's native **`VIDEO`** socket (plug directly into
 `SaveVideo`), show playable on-node previews, save the untouched MP4 under `ComfyUI/output/poyo/`
@@ -81,6 +86,9 @@ All dedicated video nodes output ComfyUI's native **`VIDEO`** socket (plug direc
 | --- | --- | --- |
 | **PoYo Veo 3.1 Video** (`PoYo_Veo31`) | `PoYo AI/Video` | `veo3.1-fast-official` / `quality-official` / `lite-official`: 4/6/8s, 720p/1080p/4k, `first_frame` + `last_frame` + 3-image reference mode, native audio toggle. |
 | **PoYo Kling Video (4.5 / 4.0)** (`PoYo_KlingVideo`) | `PoYo AI/Video` | `kling-4.5-preview` (3–45s, 480p/1080p + 7-day `draft_task_id` 480p→1080p upgrade), `kling-4.0` (3–30s, 720p–4k, HDR, up to 10 refs), `kling-4.0-flash` (3–20s, 720p). |
+| **PoYo Seedance 2.6** (`PoYo_Seedance26`) | `PoYo AI/Video` | [Standard](https://docs.poyo.ai/api-manual/video-series/seedance-2-6) and [Flash](https://docs.poyo.ai/api-manual/video-series/seedance-2-6-flash) generate 4–30s at 720p or 1080p, with 4k on standard. Use first/last frames or image/video/audio references (30/10/10 on standard, 10/5/5 on Flash). Audio needs a visual reference. |
+| **PoYo Muse Video 2** (`PoYo_MuseVideo2`) | `PoYo AI/Video` | [Muse Video 2](https://docs.poyo.ai/api-manual/video-series/muse-video-2) generates 4–30s at 720p. Use `video_url` to continue one clip or `reference_video_urls` to edit up to five. |
+| **PoYo PixVerse V7** (`PoYo_PixVerseV7`) | `PoYo AI/Video` | [PixVerse V7](https://docs.poyo.ai/api-manual/video-series/pixverse-v7) generates 3–60s at 480p/720p/1080p/2k. A prompt is optional with a starting frame and required otherwise. |
 | **PoYo Seedance 2.5** (`PoYo_Seedance25`) | `PoYo AI/Video` | `seedance-2.5` / `seedance-2.5-flash`: 4–30s, 480p–4k, `first_frame`/`last_frame`, up to 30 ref images (10 on flash), optional ref video/audio URLs, `generate_audio`. |
 | **PoYo FLUX 3.1 Video** (`PoYo_Flux3Video`) | `PoYo AI/Video` | `flux-3.1/text-to-video`, `image-to-video`, `reference-to-video`, `flux-3.1-fast/text-to-video`: automatic T2V / I2V / Ref2V routing from connected frames or refs. |
 | **PoYo Wan 3.0 Video** (`PoYo_WanVideo`) | `PoYo AI/Video` | `wan3.0-*` & `wan3.0-prime-*` (`text`/`image`/`reference`-to-video): automatic mode routing, `adaptive` aspect ratio, native audio toggle, seed, up to 10 ref images. |
@@ -102,10 +110,9 @@ file under `ComfyUI/output/poyo/` before decoding, and use full 3-layer `task_id
 | **PoYo Seed TTS 3.0** (`PoYo_SeedTTS3`) | `PoYo AI/Audio` | `seed-tts-3.0`: 520 preset voices, 119 languages/dialects + `auto`, speed/pitch/volume, `style_instructions`, `mp3`/`ogg_opus`. |
 | **PoYo Gemini 3.8 TTS** (`PoYo_GeminiTTS`) | `PoYo AI/Audio` | `gemini-3.8-flash-tts` / `flash-lite-tts`: 30 prebuilt voices, `style_instructions`, safety filter toggle. |
 
-### Dedicated 3D model nodes (3 nodes · 17 models)
+### Dedicated 3D model nodes (5 nodes · 29 models)
 
-All dedicated 3D nodes auto-route between Text-to-3D, Image-to-3D, and Multi-View-to-3D based on
-connected image ports, select the primary `.glb` mesh over preview thumbnails, save it to
+Dedicated 3D nodes select the primary mesh or archive over preview thumbnails, save it to
 `ComfyUI/output/poyo/` (500 MB limit), and return `(file_url, local_path, task_id, response_json)`
 compatible with both ComfyUI `v0.32.0` and `v0.49.0+`.
 
@@ -113,7 +120,9 @@ compatible with both ComfyUI `v0.32.0` and `v0.49.0+`.
 | --- | --- | --- |
 | **PoYo Hunyuan 3D** (`PoYo_Hunyuan3D`) | `PoYo AI/3D` | `hunyuan-3d/v3.6/*`, `v3.1/pro/*`, `v3.1/rapid/*` (6 models): T23D / I23D auto-routing, optional `back`/`left`/`right`/`top`/`bottom` multi-view inputs, PBR, `face_count`, style & texture controls. |
 | **PoYo Meshy 3D** (`PoYo_Meshy3D`) | `PoYo AI/3D` | `meshy-7.1-*` & `meshy-6-*` (6 models): 0 / 1 / 2–4 images auto-route T23D / I23D / Multi-Image-to-3D, quad/triangle topology, remesh, PBR, optional auto-rigging & animation. |
-| **PoYo Tripo3D** (`PoYo_Tripo3D`) | `PoYo AI/3D` | `tripo3d-h3.1-*` & `tripo3d-p1-*` (5 models): 0 / 1 / 2–4 images auto-route T23D / I23D / Multiview-to-3D, PBR, quad mesh, `face_limit`, geometry/texture quality tiers. |
+| **PoYo Tripo3D** (`PoYo_Tripo3D`) | `PoYo AI/3D` | H3.0, H3.1, H3.5, P1 and P2 (15 models). Use a prompt, one image or 2–4 views in front, left, back, right order. [H3.0](https://docs.poyo.ai/api-manual/3d-series/tripo-h30-3d) and [P2](https://docs.poyo.ai/api-manual/3d-series/tripo-p2-3d) face limits depend on topology, [H3.5](https://docs.poyo.ai/api-manual/3d-series/tripo-h35-3d) on geometry quality and [P1](https://docs.poyo.ai/api-manual/3d-series/tripo-p1-3d) on view count. |
+| **PoYo Seed3D 3.0 Image to 3D** (`PoYo_Seed3D`) | `PoYo AI/3D` | [Seed3D](https://docs.poyo.ai/api-manual/3d-series/seed3d-3-0) requires a front image and accepts five extra views. Set `face_count` to 0 for the tier default. Turn texture off for STL. |
+| **PoYo Seed3D 3.0 Texture** (`PoYo_Seed3DTexture`) | `PoYo AI/3D` | Supply an untextured GLB in `mesh_url` and a front image for 4k or 8k textures. Use `preserve_uv` to retain existing UVs. |
 
 ### Utility & account node (1 node)
 
@@ -170,6 +179,7 @@ Ready-to-use workflows in [`workflows`](workflows):
 - [`workflows/poyo-kling-4-image-batch.json`](workflows/poyo-kling-4-image-batch.json) — Kling 4.0 Image sequential multi-image batch generation.
 - [`workflows/poyo-seedream-5-5-transparent.json`](workflows/poyo-seedream-5-5-transparent.json) — Seedream 5.5 transparent PNG generation.
 - [`workflows/poyo-veo-3-1-video.json`](workflows/poyo-veo-3-1-video.json) — Veo 3.1 image-to-video / text-to-video wired directly to ComfyUI's built-in `SaveVideo`.
+- [`workflows/poyo-seedance-2-6-video.json`](workflows/poyo-seedance-2-6-video.json) — Seedance 2.6 text-to-video wired to `SaveVideo`. Select Flash in the variant menu or connect frames for animation.
 - [`workflows/poyo-seedance-2-5-video.json`](workflows/poyo-seedance-2-5-video.json) — Seedance 2.5 video generation with synchronized audio wired directly to `SaveVideo`.
 - [`workflows/poyo-elevenlabs-tts.json`](workflows/poyo-elevenlabs-tts.json) — ElevenLabs v4 TTS wired directly to ComfyUI's built-in `SaveAudio`.
 - [`workflows/poyo-hunyuan-3d.json`](workflows/poyo-hunyuan-3d.json) — Hunyuan 3D v3.6 image-to-3D / text-to-3D `.glb` generation.
@@ -195,7 +205,7 @@ python -m compileall -q .
 python scripts/check_catalog_drift.py --offline
 ```
 
-To verify all **78 dedicated model contracts** and pricing snapshots against the live PoYo catalog (read-only, no paid calls):
+To verify all **97 dedicated model contracts** and pricing snapshots against the live PoYo catalog (read-only, no paid calls):
 
 ```bash
 python scripts/check_catalog_drift.py --online

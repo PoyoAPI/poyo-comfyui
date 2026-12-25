@@ -1,0 +1,159 @@
+{
+  "last_node_id": 4,
+  "last_link_id": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [
+        80,
+        40
+      ],
+      "size": [
+        540,
+        195
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "PoYo Seedance 2.6 Video — Multi-Reference & Native VIDEO Guide",
+      "properties": {},
+      "widgets_values": [
+        "Enter a prompt and select standard (720p, 1080p, 4k) or flash (720p, 1080p). Duration is 4–30 seconds.\nFor animation, connect an opening frame and optionally a closing frame. For references, leave both frames disconnected and use reference_images or one URL per line in the video and audio fields. Audio requires a visual reference.\nSaveVideo writes the result locally. Running the workflow submits a paid PoYo job."
+      ]
+    },
+    {
+      "id": 3,
+      "type": "PoYo_Seedance26",
+      "pos": [
+        80,
+        265
+      ],
+      "size": [
+        440,
+        560
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "first_frame",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "last_frame",
+          "type": "IMAGE",
+          "link": null
+        },
+        {
+          "name": "reference_images",
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "links": [
+            2
+          ]
+        },
+        {
+          "name": "video_url",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "local_path",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "task_id",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "response_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PoYo_Seedance26"
+      },
+      "widgets_values": [
+        "standard",
+        "Smooth cinematic tracking shot across glowing rain-slicked city streets at dusk, subtle reflections and gentle ambient audio",
+        5,
+        "720p",
+        "auto",
+        true,
+        "",
+        "",
+        "",
+        5,
+        1200
+      ]
+    },
+    {
+      "id": 4,
+      "type": "SaveVideo",
+      "pos": [
+        610,
+        265
+      ],
+      "size": [
+        320,
+        280
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "video",
+          "type": "VIDEO",
+          "link": 2
+        }
+      ],
+      "outputs": [],
+      "title": "Save Video (ComfyUI/output)",
+      "properties": {
+        "Node name for S&R": "SaveVideo"
+      },
+      "widgets_values": [
+        "video/poyo_seedance26",
+        "auto",
+        "auto"
+      ]
+    }
+  ],
+  "links": [
+    [
+      2,
+      3,
+      0,
+      4,
+      0,
+      "VIDEO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1,
+      "offset": [
+        0,
+        0
+      ]
+    }
+  },
+  "version": 0.4
+}

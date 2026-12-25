@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .catalog_specs import VIDEO_IDS, check_contract
+
 PRICING_SNAPSHOT_DATE = "2026-12-16"
 
 # --- Seedance 2.5 (Standard / Flash) ---
@@ -161,6 +163,7 @@ RUNWAY_GEN45_SEED_MAX = 2147483647
 RUNWAY_GEN45_DURATION_CREDITS = {"5": 75, "10": 150}
 
 VIDEO_EXTRA_DEDICATED_MODEL_IDS: tuple[str, ...] = (
+    *VIDEO_IDS,
     *SEEDANCE_25_MODELS,
     *FLUX_31_MODELS,
     *WAN_30_MODELS,
@@ -184,7 +187,7 @@ def _expect_set_equal(
 
 
 def check_video_extra_catalog_drift(schemas: dict[str, dict[str, Any]]) -> list[str]:
-    """Compare all 16 extra dedicated video model contracts against catalog schemas."""
+    """Compare all 20 extra dedicated video model contracts against catalog schemas."""
     errors: list[str] = []
 
     for model_id in VIDEO_EXTRA_DEDICATED_MODEL_IDS:
@@ -202,7 +205,9 @@ def check_video_extra_catalog_drift(schemas: dict[str, dict[str, Any]]) -> list[
         props = schema.get("properties") or {}
         billing = live.get("billing") or {}
 
-        if model_id == "seedance-2.5":
+        if model_id in VIDEO_IDS:
+            errors.extend(check_contract(model_id, live))
+        elif model_id == "seedance-2.5":
             _expect_equal(
                 errors, f"{model_id}.required", required, ["duration", "prompt", "resolution"]
             )

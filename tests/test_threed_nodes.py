@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 
 from poyo_nodes import client as client_mod
+from poyo_nodes.catalog_specs import CONTRACTS, THREED_IDS
 from poyo_nodes.client import DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES, PoYoError
 from poyo_nodes.config import PoYoConfig
 from poyo_nodes.threed_specs import (
@@ -23,6 +24,7 @@ from poyo_nodes.threed_specs import (
     TRIPO_3D_H31_ADDON_CREDITS,
     TRIPO_3D_H31_IMAGE_TEXTURE_CREDITS,
     TRIPO_3D_H31_TEXT_TEXTURE_CREDITS,
+    TRIPO_3D_P1_TEXT_TEXTURE_CREDITS,
     TRIPO_3D_P1_TEXTURE_CREDITS,
     check_threed_catalog_drift,
 )
@@ -144,7 +146,8 @@ def test_threed_node_schemas_match_v3_contract(monkeypatch):
         assert schema.is_input_list is True
         assert schema.hidden == ["UNIQUE_ID"]
         assert len(schema.search_aliases) >= 5
-        assert "2026-12-16" in schema.description
+        date = "2026-12-25" if schema.node_id == "PoYo_Tripo3D" else "2026-12-16"
+        assert date in schema.description
         actual_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
         assert actual_outputs == expected_outputs
         input_ids = [inp.args[0] for inp in schema.inputs]
@@ -597,7 +600,7 @@ def test_tripo_3d_validation_routing_and_options(monkeypatch, tmp_path):
         {"variant": ["h3.1"], "prompt": ["   "]},
         {"variant": ["h3.1"], "prompt": ["x" * 1025]},
         {"variant": ["p1"], "prompt": ["   "]},
-        {"variant": ["p1"], "image_1": [img], "image_2": [img]},  # p1 forbids multiview
+        {"variant": ["p1"], "image_1": [img], "image_2": [img], "face_limit": [499]},
         {"variant": ["h3.1"], "image_1": [_frame(5)]},  # > 4 images
         {"variant": ["h3.1"], "prompt": ["ok"], "face_limit": [999]},
         {"variant": ["h3.1"], "prompt": ["ok"], "face_limit": [2_000_001]},
@@ -989,7 +992,7 @@ def _build_valid_threed_schemas() -> dict[str, dict]:
         "tripo3d-p1-text-to-3d": {
             "status": "stable",
             "input_schema": {"properties": tripo_p1_props},
-            "billing": {"texture_credits": TRIPO_3D_P1_TEXTURE_CREDITS},
+            "billing": {"texture_credits": TRIPO_3D_P1_TEXT_TEXTURE_CREDITS},
         },
         "tripo3d-p1-image-to-3d": {
             "status": "stable",
@@ -1000,14 +1003,14 @@ def _build_valid_threed_schemas() -> dict[str, dict]:
 
 
 def test_threed_catalog_drift_checker():
-    assert len(THREED_DEDICATED_MODEL_IDS) == 17
-    assert len(set(THREED_DEDICATED_MODEL_IDS)) == 17
+    assert len(THREED_DEDICATED_MODEL_IDS) == 29
+    assert len(set(THREED_DEDICATED_MODEL_IDS)) == 29
 
-    schemas = _build_valid_threed_schemas()
+    schemas = _build_valid_threed_schemas() | {m: CONTRACTS[m] for m in THREED_IDS}
     assert check_threed_catalog_drift(schemas) == []
 
     # Mutate schemas to confirm drift detection catches missing models, enum, range, and billing.
-    drifted = _build_valid_threed_schemas()
+    drifted = _build_valid_threed_schemas() | {m: CONTRACTS[m] for m in THREED_IDS}
     del drifted["tripo3d-p1-image-to-3d"]
     drifted["meshy-7.1-multi-image-to-3d"]["input_schema"]["properties"]["model_type"] = {}
     drifted["hunyuan-3d/v3.1/rapid/text-to-3d"]["input_schema"]["properties"]["prompt"][

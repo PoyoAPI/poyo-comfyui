@@ -1,9 +1,10 @@
 """Single source of truth for extra dedicated PoYo V3 image node contracts & billing snapshots.
 
-Covers 22 PoYo image model IDs across 6 dedicated ComfyUI V3 nodes:
+Covers 25 PoYo image model IDs across 7 dedicated ComfyUI V3 nodes:
 - GPT Image 2.5 (sunburst, flare)
 - Nano Banana 2 / Pro (2.1, 2-official[-edit], 2-lite[-edit], pro[-edit])
-- FLUX Image (3-klein[-edit], 2-pro[-edit], 2-flex[-edit])
+- Muse Image 2
+- FLUX Image (3.1, 3.1-fast, 3-klein[-edit], 2-pro[-edit], 2-flex[-edit])
 - Grok Imagine Image (2.0, quality)
 - Recraft v4.1 (standard, pro, flash)
 - Ideogram v4.6 (ideogram-v4.6, ideogram-v4.6-edit)
@@ -15,6 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from .catalog_specs import FLUX_31_IMAGES, IMAGE_IDS, check_contract, fields
 from .model_specs import IMAGE_BACKGROUNDS, PRICING_SNAPSHOT_DATE
 
 __all__ = [
@@ -126,7 +128,7 @@ NANO_BANANA_PRO_RESOLUTION_CREDITS = {"1K": 18, "2K": 18, "4K": 35}
 
 # --- FLUX Image ---
 
-FLUX_IMAGE_VARIANTS = ("3-klein", "2-pro", "2-flex")
+FLUX_IMAGE_VARIANTS = ("3-klein", "2-pro", "2-flex", *FLUX_31_IMAGES)
 FLUX_IMAGE_VARIANT_TO_MODELS = {
     "3-klein": ("flux-3-klein", "flux-3-klein-edit"),
     "2-pro": ("flux-2-pro", "flux-2-pro-edit"),
@@ -143,7 +145,9 @@ FLUX_IMAGE_MODELS = (
 FLUX_COMMON_RATIO_SIZES = ("1:1", "4:3", "3:4", "16:9", "9:16", "3:2", "2:3")
 FLUX_3_KLEIN_PRESET_SIZES = FLUX_COMMON_RATIO_SIZES
 FLUX_2_SIZES = (*FLUX_COMMON_RATIO_SIZES, "auto")
-FLUX_IMAGE_SIZES = (*FLUX_COMMON_RATIO_SIZES, "auto", "custom")
+FLUX_IMAGE_SIZES = tuple(
+    dict.fromkeys((*FLUX_2_SIZES, "custom", *fields(FLUX_31_IMAGES["3.1"])["size"]["enum"]))
+)
 
 FLUX_IMAGE_RESOLUTIONS = ("1K", "2K", "4K")
 FLUX_3_KLEIN_RESOLUTIONS = ("1K", "2K", "4K")
@@ -239,6 +243,7 @@ IDEOGRAM_46_EDIT_CREDITS = {
 }
 
 IMAGE_EXTRA_DEDICATED_MODEL_IDS: tuple[str, ...] = (
+    *IMAGE_IDS,
     *GPT_IMAGE_25_MODELS,
     *NANO_BANANA_2_MODELS,
     *FLUX_IMAGE_MODELS,
@@ -275,7 +280,9 @@ def _check_single_model_contract(model_id: str, live: dict[str, Any]) -> list[st
     props = schema.get("properties") or {}
     billing = live.get("billing") or {}
 
-    if model_id in GPT_IMAGE_25_MODELS:
+    if model_id in IMAGE_IDS:
+        errors.extend(check_contract(model_id, live))
+    elif model_id in GPT_IMAGE_25_MODELS:
         _expect_equal(errors, f"{model_id}.required", sorted(required), ["prompt"])
         _expect_equal(
             errors, f"{model_id}.prompt.minLength", props.get("prompt", {}).get("minLength"),
@@ -678,7 +685,7 @@ def _check_single_model_contract(model_id: str, live: dict[str, Any]) -> list[st
 
 
 def check_image_extra_catalog_drift(schemas: dict[str, dict[str, Any]]) -> list[str]:
-    """Validate all 22 extra image model contracts against live or snapshot catalog schemas."""
+    """Validate all 25 extra image model contracts against live or snapshot catalog schemas."""
     errors: list[str] = []
     for model_id in IMAGE_EXTRA_DEDICATED_MODEL_IDS:
         live = schemas.get(model_id)

@@ -1,9 +1,9 @@
 """Extra dedicated ComfyUI V3 image nodes for PoYo AI.
 
-Implements 6 dedicated nodes covering 22 PoYo image model IDs:
+Implements 6 dedicated nodes covering 24 PoYo image model IDs:
 - PoYoGptImage25 (gpt-image-2.5-sunburst / gpt-image-2.5-flare)
 - PoYoNanoBanana2 (nano-banana-2.1, 2-official[-edit], 2-lite[-edit], pro[-edit])
-- PoYoFluxImage (flux-3-klein[-edit], flux-2-pro[-edit], flux-2-flex[-edit])
+- PoYoFluxImage (flux-3.1-image[-fast], flux-3-klein[-edit], flux-2-pro[-edit], flux-2-flex[-edit])
 - PoYoGrokImage (grok-imagine-image-2.0, grok-imagine-image-quality)
 - PoYoRecraft4 (recraft-v4.1, recraft-v4.1-pro, recraft-v4.1-flash)
 - PoYoIdeogram (ideogram-v4.6, ideogram-v4.6-edit)
@@ -19,6 +19,7 @@ from typing import Any
 from comfy_api.v0_0_2 import io
 
 from . import model_nodes as _model_nodes
+from .catalog_specs import FLUX_31_IMAGES, validate_inputs
 from .image_specs_extra import (
     FLUX_2_MAX_IMAGES,
     FLUX_2_PROMPT_MAX,
@@ -459,6 +460,20 @@ def validate_flux_image_params(
         raise ValueError(
             f"Unsupported FLUX variant '{variant}'. Expected one of {FLUX_IMAGE_VARIANTS}."
         )
+    if variant in FLUX_31_IMAGES:
+        model = FLUX_31_IMAGES[variant]
+        if type(n) is not int or n != 1:
+            raise ValueError("FLUX 3.1 Image only supports n=1.")
+        data = {
+            "prompt": prompt.strip(),
+            "size": size,
+            "resolution": resolution,
+            "enable_safety_checker": enable_safety_checker,
+        }
+        if output_format != "default":
+            data["output_format"] = output_format
+        validate_inputs(model, data, image_urls=image_count)
+        return model, data
     if size not in FLUX_IMAGE_SIZES:
         raise ValueError(f"Unsupported FLUX size '{size}'.")
     if resolution not in FLUX_IMAGE_RESOLUTIONS:
@@ -1038,7 +1053,7 @@ class PoYoNanoBanana2(io.ComfyNode):
             category=CATEGORY,
             description=(
                 "Generate or edit images with PoYo Nano Banana 2.1, 2 Official, 2 Lite, or Pro "
-                "(auto-routes to -edit when reference images are connected). Ref pricing "
+                "use -edit when images are connected. Ref pricing "
                 "(2026-12-16): 2.1 1K=4/2K=6/4K=10; 2-official 0.5K=7/1K=10/2K=15/4K=20; "
                 "2-lite fixed=5; pro 1K/2K=18/4K=35 PoYo credits. Connected media uploads to "
                 "temporary storage (72h TTL)."
@@ -1238,8 +1253,8 @@ class PoYoFluxImage(io.ComfyNode):
             display_name="PoYo FLUX Image",
             category=CATEGORY,
             description=(
-                "Generate or edit images with PoYo FLUX 3 Klein, FLUX 2 Pro, or FLUX 2 Flex "
-                "(auto-routes to -edit when reference images are connected). Ref pricing "
+                "FLUX 3.1 and 3.1 Fast use one ID each for generation and editing. Older variants "
+                "use -edit when images are connected. Ref pricing "
                 "(2026-12-16): 3-klein n x (1K=1.8/2K=2.8/4K=7.2); 2-pro 1K=6/2K=9; "
                 "2-flex 1K=18/2K=27 PoYo credits. Connected media uploads to temporary "
                 "storage (72h TTL)."
@@ -1247,6 +1262,7 @@ class PoYoFluxImage(io.ComfyNode):
             search_aliases=[
                 "flux",
                 "flux 3 klein",
+                "flux 3.1 image fast",
                 "flux-3-klein",
                 "flux-2-pro",
                 "flux-2-flex",
@@ -1263,14 +1279,14 @@ class PoYoFluxImage(io.ComfyNode):
                     "variant",
                     options=list(FLUX_IMAGE_VARIANTS),
                     default="3-klein",
-                    tooltip="3-klein, 2-pro, or 2-flex (auto-routes to -edit when images linked).",
+                    tooltip="3.1 and 3.1-fast support up to 10 refs, JPEG or PNG.",
                 ),
                 io.String.Input(
                     "prompt",
                     default="",
                     multiline=True,
                     tooltip=(
-                        "Required prompt (3-5000 chars for 2-pro/2-flex; non-empty for 3-klein). "
+                        "3.1: 3-20000 chars. 2-pro/2-flex: 3-5000. 3-klein: non-empty. "
                         "Ref pricing (2026-12-16): 3-klein=1.8-7.2/img, 2-pro=6-9, 2-flex=18-27."
                     ),
                 ),
@@ -1280,14 +1296,14 @@ class PoYoFluxImage(io.ComfyNode):
                     default="1:1",
                     tooltip=(
                         "Aspect ratio. 'custom' is 3-klein only (256-4096, step 16, matching "
-                        "resolution); 'auto' is 2-pro / 2-flex only."
+                        "resolution); 'auto' works on 2-pro, 2-flex and 3.1."
                     ),
                 ),
                 io.Combo.Input(
                     "resolution",
                     options=list(FLUX_IMAGE_RESOLUTIONS),
                     default="1K",
-                    tooltip="1K / 2K / 4K (4K is supported on 3-klein only).",
+                    tooltip="1K / 2K / 4K (4K on 3-klein and 3.1).",
                 ),
                 io.Int.Input(
                     "n",
@@ -1296,15 +1312,15 @@ class PoYoFluxImage(io.ComfyNode):
                     max=4,
                     step=1,
                     tooltip=(
-                        "Number of output images (1-4 for 3-klein; must be 1 for 2-pro/2-flex)."
+                        "Number of output images (1-4 for 3-klein, otherwise 1)."
                     ),
                 ),
                 io.Image.Input(
                     "image_1",
                     optional=True,
                     tooltip=(
-                        "Primary reference image (batch/list supported; max 10 for 3-klein, "
-                        "max 8 for 2-pro/2-flex; auto-routes to -edit, 72h TTL upload)."
+                        "Primary image (3.1: 256px minimum, max 10 refs like 3-klein, "
+                        "max 8 for 2-pro/2-flex, 72h TTL upload)."
                     ),
                 ),
                 io.Image.Input(
@@ -1348,14 +1364,14 @@ class PoYoFluxImage(io.ComfyNode):
                     default="default",
                     optional=True,
                     advanced=True,
-                    tooltip="3-klein only (png/jpeg/webp); keep 'default' for 2-pro/2-flex.",
+                    tooltip="3.1: jpeg/png. 3-klein: png/jpeg/webp. FLUX 2: default.",
                 ),
                 io.Boolean.Input(
                     "enable_safety_checker",
                     default=True,
                     optional=True,
                     advanced=True,
-                    tooltip="Enable safety checker (configurable on 3-klein only).",
+                    tooltip="Enable safety checker (configurable on 3-klein and 3.1).",
                 ),
                 io.Float.Input(
                     "poll_interval",
@@ -1407,7 +1423,9 @@ class PoYoFluxImage(io.ComfyNode):
         custom_width_val = _unwrap_int_preserving_bool("custom_width", custom_width, 1024)
         custom_height_val = _unwrap_int_preserving_bool("custom_height", custom_height, 1024)
         output_format_val = str(_unwrap_scalar("output_format", output_format, "default"))
-        safety_val = bool(_unwrap_scalar("enable_safety_checker", enable_safety_checker, True))
+        safety_val = _unwrap_scalar("enable_safety_checker", enable_safety_checker, True)
+        if variant_val not in FLUX_31_IMAGES:
+            safety_val = bool(safety_val)
         poll_interval_val = float(_unwrap_scalar("poll_interval", poll_interval, 3.0))
         timeout_val = int(_unwrap_scalar("timeout", timeout, 600))
 
@@ -1428,6 +1446,8 @@ class PoYoFluxImage(io.ComfyNode):
         upload_items: list[tuple[bytes, str, str]] = []
         for idx, frame in enumerate(ref_frames, start=1):
             png_bytes, _hw = await asyncio.to_thread(image_frame_to_png, frame)
+            if variant_val in FLUX_31_IMAGES and (min(_hw) < 256 or len(png_bytes) > 20_000_000):
+                raise ValueError("FLUX 3.1 requires at least 256px per side and at most 20 MB.")
             upload_items.append((png_bytes, f"flux-ref-{idx}.png", "image/png"))
 
         return await _run_image_job(

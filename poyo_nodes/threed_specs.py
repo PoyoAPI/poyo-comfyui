@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .catalog_specs import THREED_IDS, check_contract
+
 PRICING_SNAPSHOT_DATE = "2026-12-16"
 
 # --- Hunyuan 3D (v3.6 / v3.1 Pro / v3.1 Rapid) ---
@@ -137,7 +139,7 @@ MESHY_3D_6_FIXED_CREDITS = 60
 
 # --- Tripo3D (H3.1 / P1) ---
 
-TRIPO_3D_VARIANTS = ("h3.1", "p1")
+TRIPO_3D_VARIANTS = ("h3.1", "p1", "h3.0", "h3.5", "p2")
 TRIPO_3D_TEXT_MODELS = {
     "h3.1": "tripo3d-h3.1-text-to-3d",
     "p1": "tripo3d-p1-text-to-3d",
@@ -168,9 +170,11 @@ TRIPO_3D_SEED_MAX = 2_147_483_647
 TRIPO_3D_H31_TEXT_TEXTURE_CREDITS = {"none": 15, "standard": 30, "detailed": 45}
 TRIPO_3D_H31_IMAGE_TEXTURE_CREDITS = {"none": 30, "standard": 45, "detailed": 60}
 TRIPO_3D_H31_ADDON_CREDITS = {"quad_mesh": 7.5, "detailed_geometry": 30}
+TRIPO_3D_P1_TEXT_TEXTURE_CREDITS = {"true": 70, "false": 54}
 TRIPO_3D_P1_TEXTURE_CREDITS = {"true": 70, "false": 56}
 
 THREED_DEDICATED_MODEL_IDS: tuple[str, ...] = (
+    *THREED_IDS,
     *HUNYUAN_3D_MODELS,
     *MESHY_3D_MODELS,
     *TRIPO_3D_MODELS,
@@ -617,12 +621,14 @@ def _check_tripo_contract(
         errors,
         f"{model_id}.billing.texture_credits",
         billing.get("texture_credits"),
-        TRIPO_3D_P1_TEXTURE_CREDITS,
+        TRIPO_3D_P1_TEXT_TEXTURE_CREDITS
+        if model_id == TRIPO_3D_TEXT_MODELS["p1"]
+        else TRIPO_3D_P1_TEXTURE_CREDITS,
     )
 
 
 def check_threed_catalog_drift(schemas: dict[str, dict[str, Any]]) -> list[str]:
-    """Compare all 17 dedicated 3D model contracts against fetched/snapshot catalog schemas."""
+    """Compare all 29 dedicated 3D model contracts against fetched/snapshot catalog schemas."""
     errors: list[str] = []
     for model_id in THREED_DEDICATED_MODEL_IDS:
         live = schemas.get(model_id)
@@ -639,7 +645,9 @@ def check_threed_catalog_drift(schemas: dict[str, dict[str, Any]]) -> list[str]:
         props = input_schema.get("properties") or {}
         billing = live.get("billing") or {}
 
-        if model_id in HUNYUAN_3D_MODELS:
+        if model_id in THREED_IDS:
+            errors.extend(check_contract(model_id, live))
+        elif model_id in HUNYUAN_3D_MODELS:
             _check_hunyuan_contract(errors, model_id, required, props, billing)
         elif model_id in MESHY_3D_MODELS:
             _check_meshy_contract(errors, model_id, required, props, billing)

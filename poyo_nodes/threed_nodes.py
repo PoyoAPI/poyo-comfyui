@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 
 from comfy_api.v0_0_2 import io
 
+from .catalog_specs import TRIPO_NEW, fields, validate_inputs
 from .client import (
     DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES,
     PoYoClient,
@@ -60,7 +61,6 @@ from .threed_specs import (
     TRIPO_3D_H31_MAX_IMAGES,
     TRIPO_3D_IMAGE_MODELS,
     TRIPO_3D_MULTIVIEW_MODEL,
-    TRIPO_3D_P1_MAX_IMAGES,
     TRIPO_3D_PROMPT_MAX,
     TRIPO_3D_QUALITIES,
     TRIPO_3D_SEED_MAX,
@@ -72,7 +72,9 @@ CATEGORY = "PoYo AI"
 
 _THREED_FILE_TYPES = frozenset({"3d", "model", "glb", "mesh"})
 _IMAGE_EXTENSIONS = frozenset({".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".svg"})
-_PRIMARY_3D_EXTENSIONS = frozenset({".glb", ".gltf", ".fbx", ".obj", ".usdz", ".stl", ".blend"})
+_PRIMARY_3D_EXTENSIONS = frozenset(
+    {".glb", ".gltf", ".fbx", ".obj", ".usdz", ".stl", ".blend", ".usd", ".3mf", ".zip"}
+)
 
 
 def _json(value: object) -> str:
@@ -783,15 +785,43 @@ def validate_tripo_3d_params(
     is_p1 = variant == "p1"
     if image_count < 0:
         raise ValueError(f"Invalid image_count: {image_count}.")
-    if is_p1 and image_count > TRIPO_3D_P1_MAX_IMAGES:
-        raise ValueError(
-            "Tripo3D P1 does not support multiview-to-3D (connect at most 1 image or "
-            "switch variant to 'h3.1')."
-        )
-    if not is_p1 and image_count > TRIPO_3D_H31_MAX_IMAGES:
-        raise ValueError(
-            f"Tripo3D H3.1 supports at most {TRIPO_3D_H31_MAX_IMAGES} images (got {image_count})."
-        )
+    if image_count > TRIPO_3D_H31_MAX_IMAGES:
+        raise ValueError("Tripo3D supports at most 4 images.")
+
+    mode = "text" if not image_count else "image" if image_count == 1 else "multiview"
+    model = f"tripo3d-{variant}-{mode}-to-3d"
+    if model in TRIPO_NEW:
+        props = fields(model)
+        data: dict[str, Any] = {"texture": texture}
+        if mode == "text":
+            data["prompt"] = prompt.strip()
+        if negative_prompt.strip():
+            data["negative_prompt"] = negative_prompt.strip()
+        if auto_size or any(seed >= 0 for seed in (model_seed, texture_seed, image_seed)):
+            raise ValueError(f"{model} does not support auto_size or seeds.")
+        if not texture and (pbr or texture_quality != "standard"):
+            raise ValueError("PBR and detailed textures require texture=True.")
+        if texture:
+            data["pbr"] = pbr
+            if "texture_quality" in props or texture_quality != "standard":
+                data["texture_quality"] = texture_quality
+        if "geometry_quality" in props or geometry_quality != "standard":
+            data["geometry_quality"] = geometry_quality
+        if "quad" in props or quad:
+            data["quad"] = quad
+        if face_limit:
+            data["face_limit"] = face_limit
+            # The catalog bounds span multiple topology and detail modes.
+            if variant == "h3.0":
+                low, high = (500, 50_000) if quad else (20_000, 1_000_000)
+                if not low <= face_limit <= high:
+                    raise ValueError(f"H3.0 face_limit must be {low}-{high} for this topology.")
+            if variant == "h3.5" and geometry_quality == "standard" and face_limit > 2_000_000:
+                raise ValueError("H3.5 face_limit above 2000000 requires detailed geometry.")
+            if variant == "p2" and quad and face_limit > 25_000:
+                raise ValueError("P2 quad face_limit cannot exceed 25000.")
+        validate_inputs(model, data, image_urls=image_count)
+        return model, data
 
     if face_limit > 0:
         min_faces, max_faces = TRIPO_3D_FACE_LIMIT_RANGE_BY_VARIANT[variant]
@@ -1710,18 +1740,17 @@ class PoYoTripo3D(io.ComfyNode):
             display_name="PoYo Tripo3D",
             category=f"{CATEGORY}/3D",
             description=(
-                "Generate 3D meshes (.glb + secondary artifacts in response_json) with Tripo3D "
-                "H3.1 or P1 on PoYo. Auto-routes by connected images: 0 -> text-to-3D, "
-                "1 -> image-to-3D, 2-4 -> multiview-to-3D (H3.1 only). Ref pricing "
-                f"({PRICING_SNAPSHOT_DATE}): H3.1 text/multiview untextured=15 / standard=30 / "
-                "detailed=45, single-image 30/45/60 (+30 detailed geometry, +7.5 quad); "
-                "P1 textured=70 / untextured=56 PoYo credits. Connected images upload to "
-                "temporary storage (72h TTL)."
+                "Tripo3D H3.0, H3.1, H3.5, P1 and P2. Connect zero images for text, "
+                "one for image-to-3D or 2-4 for multiview (front, left, back, right). "
+                "Catalog 2026-12-25. Connected images upload to temporary storage."
             ),
             search_aliases=[
                 "tripo",
                 "tripo3d",
                 "tripo 3d",
+                "tripo h3.0",
+                "tripo h3.5",
+                "tripo p2",
                 "tripo h3.1",
                 "tripo p1",
                 "3d",
@@ -1740,7 +1769,7 @@ class PoYoTripo3D(io.ComfyNode):
                     "variant",
                     options=list(TRIPO_3D_VARIANTS),
                     default="h3.1",
-                    tooltip="Maps to tripo3d-h3.1-* (supports multiview) or tripo3d-p1-*.",
+                    tooltip="All variants support text, image and multiview.",
                 ),
                 io.String.Input(
                     "prompt",
@@ -1759,57 +1788,57 @@ class PoYoTripo3D(io.ComfyNode):
                 io.Boolean.Input(
                     "pbr",
                     default=False,
-                    tooltip="H3.1 only: generate PBR materials (requires texture=True).",
+                    tooltip="Requires texture. On P1, multiview only.",
                 ),
                 io.Boolean.Input(
                     "quad",
                     default=False,
-                    tooltip="H3.1 only: output quad mesh topology (+7.5 credits).",
+                    tooltip="Quad mesh for H3.0, H3.1 or P2.",
                 ),
                 io.Combo.Input(
                     "geometry_quality",
                     options=list(TRIPO_3D_QUALITIES),
                     default="standard",
-                    tooltip="H3.1 only: standard or detailed geometry (+30 credits).",
+                    tooltip="H3.1 and H3.5 support detailed geometry.",
                 ),
                 io.Combo.Input(
                     "texture_quality",
                     options=list(TRIPO_3D_QUALITIES),
                     default="standard",
-                    tooltip="H3.1 only: standard or detailed textures (requires texture=True).",
+                    tooltip="H series only. Detailed textures require texture=True.",
                 ),
                 io.Int.Input(
                     "face_limit",
                     default=0,
                     min=0,
-                    max=2_000_000,
-                    step=1000,
+                    max=5_000_000,
+                    step=1,
                     tooltip=(
-                        "0 = model default. Ranges: H3.1 1,000-2,000,000; P1 48-20,000."
+                        "0 = model default. Bounds depend on variant, topology and detail."
                     ),
                 ),
                 io.Image.Input(
                     "image_1",
                     optional=True,
                     tooltip=(
-                        "Optional image 1 (front view, or batch of 2-4 views on H3.1). "
+                        "Front view or batch of 2-4 views (front, left, back, right). "
                         "72h TTL temporary upload."
                     ),
                 ),
                 io.Image.Input(
                     "image_2",
                     optional=True,
-                    tooltip="Optional view image 2 (H3.1 multiview-to-3D only).",
+                    tooltip="Left view.",
                 ),
                 io.Image.Input(
                     "image_3",
                     optional=True,
-                    tooltip="Optional view image 3 (H3.1 multiview-to-3D only).",
+                    tooltip="Back view.",
                 ),
                 io.Image.Input(
                     "image_4",
                     optional=True,
-                    tooltip="Optional view image 4 (H3.1 multiview-to-3D only, max 4 total).",
+                    tooltip="Right view.",
                 ),
                 io.String.Input(
                     "negative_prompt",
@@ -1817,7 +1846,7 @@ class PoYoTripo3D(io.ComfyNode):
                     multiline=True,
                     optional=True,
                     advanced=True,
-                    tooltip="H3.1 text-to-3D only: concepts to avoid (max 1024 chars).",
+                    tooltip="H series text-to-3D only, max 1024 characters.",
                 ),
                 io.Boolean.Input(
                     "auto_size",
@@ -1834,7 +1863,7 @@ class PoYoTripo3D(io.ComfyNode):
                     step=1,
                     optional=True,
                     advanced=True,
-                    tooltip="Optional geometry seed (-1 lets the server choose).",
+                    tooltip="H3.1 or P1 text/single-image only. -1 for auto.",
                 ),
                 io.Int.Input(
                     "texture_seed",
@@ -1950,6 +1979,8 @@ class PoYoTripo3D(io.ComfyNode):
         image_items: list[tuple[bytes, str, str]] = []
         for idx, frame in enumerate(ref_frames, start=1):
             png_bytes, _hw = await asyncio.to_thread(image_frame_to_png, frame)
+            if model_id in TRIPO_NEW and len(png_bytes) >= 20_000_000:
+                raise ValueError("Tripo3D reference images must be under 20 MB.")
             image_items.append((png_bytes, f"tripo3d-view-{idx}.png", "image/png"))
 
         return await _run_3d_job(

@@ -10,6 +10,7 @@ import pytest
 from PIL import Image
 
 from poyo_nodes import client as client_mod
+from poyo_nodes.catalog_specs import CONTRACTS, IMAGE_IDS
 from poyo_nodes.client import PoYoError
 from poyo_nodes.config import PoYoConfig
 from poyo_nodes.image_specs_extra import (
@@ -1126,7 +1127,7 @@ def _build_valid_catalog_schemas() -> dict[str, dict]:
 
 
 def test_image_extra_snapshot_presence_and_drift_checker():
-    assert len(IMAGE_EXTRA_DEDICATED_MODEL_IDS) == 22
+    assert len(IMAGE_EXTRA_DEDICATED_MODEL_IDS) == 25
 
     snapshot_path = (
         Path(__file__).resolve().parent.parent / "poyo_nodes" / "catalog_snapshot.json"
@@ -1137,7 +1138,7 @@ def test_image_extra_snapshot_presence_and_drift_checker():
         assert model_id in by_id, f"Missing {model_id} in catalog_snapshot.json"
         assert by_id[model_id]["service_type"] == "generate"
 
-    valid = _build_valid_catalog_schemas()
+    valid = _build_valid_catalog_schemas() | {m: CONTRACTS[m] for m in IMAGE_IDS}
     assert check_image_extra_catalog_drift(valid) == []
 
     # Mutate pricing, enum, and remove one model -> drift detector catches all three.

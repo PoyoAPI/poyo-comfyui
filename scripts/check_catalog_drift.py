@@ -14,12 +14,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import time
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote
-from urllib.request import Request, urlopen
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
@@ -30,6 +26,8 @@ from poyo_nodes.audio_specs import (  # noqa: E402
     check_audio_catalog_drift,
 )
 from poyo_nodes.catalog import CATALOG_SNAPSHOT_PATH  # noqa: E402
+from poyo_nodes.catalog_specs import PINNED_IDS, check_contract  # noqa: E402
+from poyo_nodes.client import PoYoClient  # noqa: E402
 from poyo_nodes.config import DEFAULT_BASE_URL  # noqa: E402
 from poyo_nodes.image_specs_extra import (  # noqa: E402
     IMAGE_EXTRA_DEDICATED_MODEL_IDS,
@@ -117,39 +115,6 @@ DEDICATED_MODEL_IDS: tuple[str, ...] = (
 )
 
 
-def _fetch_model_schema(
-    base_url: str,
-    model_id: str,
-    timeout: float = 15.0,
-    retries: int = 3,
-) -> dict[str, Any]:
-    encoded = "/".join(quote(part, safe="") for part in model_id.split("/"))
-    url = f"{base_url.rstrip('/')}/v1/catalog/models/{encoded}"
-    last_exc: Exception | None = None
-    for attempt in range(max(1, retries)):
-        req = Request(
-            url,
-            headers={
-                "Accept": "application/json",
-                "User-Agent": "PoYo-ComfyUI/1.0",
-                "X-PoYo-Source": "comfyui-drift-check",
-            },
-            method="GET",
-        )
-        try:
-            with urlopen(req, timeout=timeout) as resp:
-                payload = json.loads(resp.read().decode("utf-8"))
-            if isinstance(payload, dict) and isinstance(payload.get("data"), dict):
-                return payload["data"]
-            return payload if isinstance(payload, dict) else {}
-        except Exception as exc:
-            last_exc = exc
-            if attempt + 1 < retries:
-                time.sleep(0.5 * (attempt + 1))
-    assert last_exc is not None
-    raise last_exc
-
-
 def _expect_equal(errors: list[str], label: str, actual: Any, expected: Any) -> None:
     if actual != expected:
         errors.append(f"{label}: expected {expected!r}, got {actual!r}")
@@ -186,6 +151,8 @@ def check_offline(snapshot_path: Path = CATALOG_SNAPSHOT_PATH) -> list[str]:
             errors.append(f"Bundled snapshot missing dedicated model_id '{model_id}'.")
             continue
         entry = by_id[model_id]
+        if model_id in PINNED_IDS:
+            errors.extend(check_contract(model_id, entry))
         if entry.get("service_type") != "generate":
             errors.append(
                 f"Snapshot '{model_id}' service_type={entry.get('service_type')!r} != 'generate'."
@@ -495,24 +462,16 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
 
 def check_online(base_url: str = DEFAULT_BASE_URL) -> list[str]:
     errors: list[str] = []
-    live_schemas: dict[str, dict[str, Any]] = {}
-
-    def _fetch(mid: str) -> tuple[str, dict[str, Any] | None, str | None]:
-        try:
-            return mid, _fetch_model_schema(base_url, mid), None
-        except Exception as exc:
-            return mid, None, str(exc)
-
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        for model_id, live, err in pool.map(_fetch, DEDICATED_MODEL_IDS):
-            if err is not None or live is None:
-                errors.append(f"{model_id}: failed to fetch {base_url}: {err}")
-            else:
-                live_schemas[model_id] = live
+    # The public list contains the same schemas and billing as the detail endpoint.
+    # Page once through the catalog instead of bursting one request per model.
+    try:
+        items = PoYoClient.list_public_models(base_url=base_url, timeout=15, retries=3)
+    except Exception as exc:
+        return [f"Failed to fetch public catalog: {exc}"]
+    live_schemas = {item["model_id"]: item for item in items if item.get("model_id")}
 
     for model_id in CORE_DEDICATED_MODEL_IDS:
-        if model_id in live_schemas:
-            errors.extend(check_model_contract(model_id, live_schemas[model_id]))
+        errors.extend(check_model_contract(model_id, live_schemas.get(model_id, {})))
 
     errors.extend(check_image_extra_catalog_drift(live_schemas))
     errors.extend(check_video_extra_catalog_drift(live_schemas))

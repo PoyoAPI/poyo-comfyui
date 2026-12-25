@@ -197,6 +197,7 @@ def _load_nodes_module(monkeypatch):
     install_fake_comfy_api(monkeypatch)
     for mod_name in (
         "poyo_nodes.nodes",
+        "poyo_nodes.catalog_nodes",
         "poyo_nodes.model_nodes",
         "poyo_nodes.image_nodes_extra",
         "poyo_nodes.video_nodes",
@@ -210,15 +211,15 @@ def _load_nodes_module(monkeypatch):
     return nodes
 
 
-def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monkeypatch):
+def test_v3_extension_registers_all_45_schemas_and_freezes_legacy_contracts(monkeypatch):
     nodes = _load_nodes_module(monkeypatch)
     extension = asyncio.run(nodes.comfy_entrypoint())
     node_classes = asyncio.run(extension.get_node_list())
     schemas = [node_class.define_schema() for node_class in node_classes]
     by_id = {schema.node_id: schema for schema in schemas}
 
-    assert len(node_classes) == 39
-    assert len(by_id) == 39
+    assert len(node_classes) == 45
+    assert len(by_id) == 45
     assert all(schema.node_id.startswith("PoYo_") for schema in schemas)
     assert all(schema.is_api_node is False for schema in schemas)
 
@@ -243,7 +244,7 @@ def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monk
         actual_outputs = [(out.kwargs.get("display_name"), out.io_type) for out in schema.outputs]
         assert actual_outputs == expected["outputs"], f"Legacy output drifted for {node_id}"
 
-    # Verify all 12 dedicated image / image-tools nodes share the uniform 6-port contract.
+    # Verify all 13 dedicated image / image-tools nodes share the uniform 6-port contract.
     expected_image_outputs = [
         ("image", "IMAGE"),
         ("mask", "MASK"),
@@ -261,6 +262,7 @@ def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monk
         ("PoYo_QwenImage3", "PoYo AI/Image"),
         ("PoYo_GptImage25", "PoYo AI/Image"),
         ("PoYo_NanoBanana2", "PoYo AI/Image"),
+        ("PoYo_MuseImage2", "PoYo AI/Image"),
         ("PoYo_FluxImage", "PoYo AI/Image"),
         ("PoYo_GrokImage", "PoYo AI/Image"),
         ("PoYo_Recraft4", "PoYo AI/Image"),
@@ -282,7 +284,7 @@ def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monk
     assert "mask" not in gpt_input_ids
     assert "variant" in gpt_input_ids
 
-    # Verify all 8 dedicated video nodes share the uniform 5-port native VIDEO contract.
+    # Verify all 11 dedicated video nodes share the uniform 5-port native VIDEO contract.
     expected_video_outputs = [
         ("video", "VIDEO"),
         ("video_url", "STRING"),
@@ -294,6 +296,9 @@ def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monk
         "PoYo_Veo31",
         "PoYo_KlingVideo",
         "PoYo_Seedance25",
+        "PoYo_Seedance26",
+        "PoYo_MuseVideo2",
+        "PoYo_PixVerseV7",
         "PoYo_Flux3Video",
         "PoYo_WanVideo",
         "PoYo_HailuoVideo",
@@ -335,14 +340,16 @@ def test_v3_extension_registers_all_39_schemas_and_freezes_legacy_contracts(monk
         assert actual_aud_outputs == expected_audio_outputs
         assert "extra_input_json" not in [inp.args[0] for inp in schema.inputs]
 
-    # Verify all 3 dedicated 3D nodes share the uniform 4-port 3D contract.
+    # Verify all 5 dedicated 3D nodes share the uniform 4-port 3D contract.
     expected_3d_outputs = [
         ("file_url", "STRING"),
         ("local_path", "STRING"),
         ("task_id", "STRING"),
         ("response_json", "STRING"),
     ]
-    for td_id in ("PoYo_Hunyuan3D", "PoYo_Meshy3D", "PoYo_Tripo3D"):
+    for td_id in (
+        "PoYo_Hunyuan3D", "PoYo_Meshy3D", "PoYo_Tripo3D", "PoYo_Seed3D", "PoYo_Seed3DTexture"
+    ):
         schema = by_id[td_id]
         assert schema.category == "PoYo AI/3D"
         assert schema.is_api_node is False
@@ -386,6 +393,7 @@ def test_v020_workflow_templates_align_with_node_schemas_and_have_sinks(monkeypa
         ("poyo-kling-4-image-batch.json", "PoYo_Kling4Image"),
         ("poyo-seedream-5-5-transparent.json", "PoYo_Seedream55"),
         ("poyo-veo-3-1-video.json", "PoYo_Veo31"),
+        ("poyo-seedance-2-6-video.json", "PoYo_Seedance26"),
         ("poyo-seedance-2-5-video.json", "PoYo_Seedance25"),
         ("poyo-elevenlabs-tts.json", "PoYo_ElevenLabsTTS"),
         ("poyo-hunyuan-3d.json", "PoYo_Hunyuan3D"),

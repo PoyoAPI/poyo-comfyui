@@ -1802,6 +1802,8 @@ MODEL_NODE_CLASSES: list[type[io.ComfyNode]] = [
 
 def get_all_dedicated_node_classes() -> list[type[io.ComfyNode]]:
     """Return all dedicated V3 node classes without creating module-load cycles."""
+    from .catalog_nodes import CATALOG_NODE_CLASSES
+
     return [
         *MODEL_NODE_CLASSES,
         *_get_image_extra_classes(),
@@ -1809,4 +1811,5 @@ def get_all_dedicated_node_classes() -> list[type[io.ComfyNode]]:
         *_get_video_extra_classes(),
         *_get_audio_classes(),
         *_get_threed_classes(),
+        *CATALOG_NODE_CLASSES,
     ]
