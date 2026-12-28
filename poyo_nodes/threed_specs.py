@@ -10,7 +10,7 @@ from typing import Any
 
 from .catalog_specs import THREED_IDS, check_contract
 
-PRICING_SNAPSHOT_DATE = "2026-12-16"
+PRICING_SNAPSHOT_DATE = "2026-12-27"
 
 # --- Hunyuan 3D (v3.6 / v3.1 Pro / v3.1 Rapid) ---
 
@@ -130,10 +130,11 @@ MESHY_3D_71_ACTION_ID_RANGE = (0, 696)
 MESHY_3D_SEED_MAX = 2_147_483_647
 
 MESHY_3D_71_BILLING = {
-    "base_credits": 160,
-    "texture_credits": 80,
-    "rigging_credits": 40,
-    "animation_credits": 24,
+    "base_credits": 72,
+    "texture_credits": 36,
+    "rigging_credits": 18,
+    "animation_credits": 10.8,
+    "ultra_credits": 18,
 }
 MESHY_3D_6_FIXED_CREDITS = 60
 

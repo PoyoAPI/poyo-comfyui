@@ -29,6 +29,7 @@ from .model_specs import (
     KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT,
     KLING_VIDEO_DURATION_BY_VARIANT,
     KLING_VIDEO_DYNAMIC_RANGES,
+    KLING_VIDEO_MAX_REFS_BY_VARIANT,
     KLING_VIDEO_RESOLUTIONS,
     KLING_VIDEO_RESOLUTIONS_BY_VARIANT,
     KLING_VIDEO_VARIANT_TO_MODEL,
@@ -283,14 +284,14 @@ def validate_kling_video_params(
 
     if variant == "4.0-flash" and has_last:
         raise ValueError("Kling 4.0 Flash supports first_frame only (disconnect last_frame).")
-    if variant == "4.5-preview" and ref_image_count > 0:
+    if variant == "4.5-preview" and frame_count > 0 and ref_image_count > 0:
         raise ValueError(
-            "Kling 4.5 Preview supports first_frame / last_frame only "
-            "(disconnect reference_images or switch to variant='4.0')."
+            "Kling 4.5 Preview cannot combine first_frame/last_frame with reference_images."
         )
-    if ref_image_count > 10:
+    max_refs = KLING_VIDEO_MAX_REFS_BY_VARIANT[variant]
+    if ref_image_count > max_refs:
         raise ValueError(
-            f"Kling {variant} supports at most 10 reference_images (got {ref_image_count})."
+            f"Kling {variant} supports at most {max_refs} reference_images (got {ref_image_count})."
         )
 
     prompt_clean = str(prompt).strip()
@@ -707,7 +708,8 @@ class PoYoKlingVideo(io.ComfyNode):
                     default="",
                     multiline=True,
                     tooltip=(
-                        "Video prompt (required except Kling 4.5 image-to-video or draft_task_id)."
+                        "Video prompt (required except Kling 4.5 image-to-video or draft_task_id; "
+                        "use @Image1..@Image9 in 4.5 reference-to-video)."
                     ),
                 ),
                 io.Int.Input(
@@ -749,7 +751,8 @@ class PoYoKlingVideo(io.ComfyNode):
                     "reference_images",
                     optional=True,
                     tooltip=(
-                        "Optional reference images (batch or list, max 10; 4.0 & 4.0-flash only)."
+                        "Optional reference images (batch or list; max 9 on 4.5-preview "
+                        "separate from frames, max 10 on 4.0 & 4.0-flash)."
                     ),
                 ),
                 io.Combo.Input(
@@ -850,11 +853,15 @@ class PoYoKlingVideo(io.ComfyNode):
         for idx, frame in enumerate((frame1, frame2), start=1):
             if frame is not None:
                 png_bytes, _hw = await asyncio.to_thread(image_frame_to_png, frame)
+                if model_id == "kling-4.5-preview" and len(png_bytes) > 30_000_000:
+                    raise ValueError("Kling 4.5 Preview images must be at most 30 MB each.")
                 frame_items.append((png_bytes, f"kling-frame-{idx}.png", "image/png"))
 
         ref_items: list[tuple[bytes, str, str]] = []
         for idx, frame in enumerate(ref_frames, start=1):
             png_bytes, _hw = await asyncio.to_thread(image_frame_to_png, frame)
+            if model_id == "kling-4.5-preview" and len(png_bytes) > 30_000_000:
+                raise ValueError("Kling 4.5 Preview images must be at most 30 MB each.")
             ref_items.append((png_bytes, f"kling-ref-{idx}.png", "image/png"))
 
         return await _run_video_job(

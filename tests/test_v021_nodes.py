@@ -361,6 +361,24 @@ def test_kling_video_variants_i2v_aspect_omission_and_draft_upgrade(monkeypatch,
             "variant": ["4.5-preview"],
             "prompt": ["hi"],
             "resolution": ["1080p"],
+            "first_frame": [frame],
+            "reference_images": [frame],
+        },
+        {
+            "variant": ["4.5-preview"],
+            "prompt": ["   "],
+            "resolution": ["1080p"],
+            "reference_images": [frame],
+        },
+        {
+            "variant": ["4.5-preview"],
+            "prompt": ["hi"],
+            "resolution": ["1080p"],
+            "reference_images": [np.ones((10, 8, 8, 3), dtype=np.float32)],
+        },
+        {
+            "variant": ["4.5-preview"],
+            "draft_task_id": ["DRAFT123"],
             "reference_images": [frame],
         },
         {
@@ -410,7 +428,27 @@ def test_kling_video_variants_i2v_aspect_omission_and_draft_upgrade(monkeypatch,
     assert "aspect_ratio" not in p2
     assert len(p2["image_urls"]) == 1
 
-    # 3. Kling 4.0 HDR at 1080p with reference_images sends reference_image_urls & aspect_ratio.
+    # 3. Kling 4.5 Preview reference-to-video sends reference_image_urls (up to 9) & aspect_ratio.
+    two_refs = np.ones((2, 8, 8, 3), dtype=np.float32)
+    asyncio.run(
+        vn.PoYoKlingVideo.execute(
+            variant=["4.5-preview"],
+            prompt=["The character from @Image1 walks inside @Image2"],
+            duration=[10],
+            resolution=["1080p"],
+            aspect_ratio=["16:9"],
+            reference_images=[two_refs],
+        )
+    )
+    m_ref, p_ref = stub.submissions[-1]
+    assert m_ref == "kling-4.5-preview"
+    assert "image_urls" not in p_ref
+    assert p_ref["prompt"] == "The character from @Image1 walks inside @Image2"
+    assert p_ref["aspect_ratio"] == "16:9"
+    assert p_ref["duration"] == 10
+    assert len(p_ref["reference_image_urls"]) == 2
+
+    # 4. Kling 4.0 HDR at 1080p with reference_images sends reference_image_urls & aspect_ratio.
     asyncio.run(
         vn.PoYoKlingVideo.execute(
             variant=["4.0"],
@@ -459,3 +497,35 @@ def test_account_balance_node_redacts_email_and_emits_progress(monkeypatch):
     assert "api_key" not in parsed
     assert "secret-owner@example.com" not in resp_json
     assert any(nid == "bal-node-1" and "456.79" in text for nid, text in progress)
+
+
+def test_kling_45_drift_checker_verifies_reference_image_urls_and_property_set():
+    from scripts.check_catalog_drift import check_model_contract
+
+    valid_live = {
+        "status": "stable",
+        "input_schema": {
+            "required": [],
+            "properties": {
+                "prompt": {"type": "string", "maxLength": 52000},
+                "duration": {"type": "integer", "minimum": 3, "maximum": 45},
+                "resolution": {"type": "string", "enum": ["480p", "1080p"]},
+                "aspect_ratio": {
+                    "type": "string",
+                    "enum": ["auto", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+                },
+                "image_urls": {"type": "array", "maxItems": 2},
+                "reference_image_urls": {"type": "array", "maxItems": 9},
+                "draft_task_id": {"type": "string"},
+            },
+        },
+        "billing": {"resolution_credits": {"480p": 8.8, "1080p": 35.4}},
+    }
+    assert check_model_contract("kling-4.5-preview", valid_live) == []
+
+    drifted = json.loads(json.dumps(valid_live))
+    drifted["input_schema"]["properties"]["reference_image_urls"]["maxItems"] = 12
+    drifted["input_schema"]["properties"]["new_unhandled_param"] = {"type": "string"}
+    errors = check_model_contract("kling-4.5-preview", drifted)
+    assert any("reference_image_urls.maxItems" in err for err in errors)
+    assert any("kling-4.5-preview.properties" in err for err in errors)

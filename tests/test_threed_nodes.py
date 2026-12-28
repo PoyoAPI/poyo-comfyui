@@ -146,7 +146,7 @@ def test_threed_node_schemas_match_v3_contract(monkeypatch):
         assert schema.is_input_list is True
         assert schema.hidden == ["UNIQUE_ID"]
         assert len(schema.search_aliases) >= 5
-        date = "2026-12-25" if schema.node_id == "PoYo_Tripo3D" else "2026-12-16"
+        date = "2026-12-25" if schema.node_id == "PoYo_Tripo3D" else "2026-12-27"
         assert date in schema.description
         actual_outputs = [(o.kwargs.get("display_name"), o.io_type) for o in schema.outputs]
         assert actual_outputs == expected_outputs

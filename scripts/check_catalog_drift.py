@@ -62,6 +62,7 @@ from poyo_nodes.model_specs import (  # noqa: E402
     KLING_VIDEO_45_CREDITS,
     KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT,
     KLING_VIDEO_DURATION_BY_VARIANT,
+    KLING_VIDEO_MAX_REFS_BY_VARIANT,
     KLING_VIDEO_RESOLUTIONS_BY_VARIANT,
     NANO_BANANA_3_FORMATS,
     NANO_BANANA_3_MAX_IMAGES,
@@ -401,6 +402,20 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
 
     elif model_id == "kling-4.5-preview":
         _expect_equal(
+            errors,
+            f"{model_id}.properties",
+            sorted(props.keys()),
+            [
+                "aspect_ratio",
+                "draft_task_id",
+                "duration",
+                "image_urls",
+                "prompt",
+                "reference_image_urls",
+                "resolution",
+            ],
+        )
+        _expect_equal(
             errors, f"{model_id}.resolution.enum", props.get("resolution", {}).get("enum"),
             list(KLING_VIDEO_RESOLUTIONS_BY_VARIANT["4.5-preview"]),
         )
@@ -415,6 +430,16 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
         _expect_equal(
             errors, f"{model_id}.aspect_ratio.enum", props.get("aspect_ratio", {}).get("enum"),
             list(KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT["4.5-preview"]),
+        )
+        _expect_equal(
+            errors, f"{model_id}.image_urls.maxItems", props.get("image_urls", {}).get("maxItems"),
+            2,
+        )
+        _expect_equal(
+            errors,
+            f"{model_id}.reference_image_urls.maxItems",
+            props.get("reference_image_urls", {}).get("maxItems"),
+            KLING_VIDEO_MAX_REFS_BY_VARIANT["4.5-preview"],
         )
         _expect_equal(
             errors, f"{model_id}.billing.resolution_credits",
@@ -435,6 +460,12 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
             list(KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT["4.0"]),
         )
         _expect_equal(
+            errors,
+            f"{model_id}.reference_image_urls.maxItems",
+            props.get("reference_image_urls", {}).get("maxItems"),
+            KLING_VIDEO_MAX_REFS_BY_VARIANT["4.0"],
+        )
+        _expect_equal(
             errors, f"{model_id}.billing.credit_rules",
             billing.get("credit_rules"), KLING_VIDEO_40_CREDIT_RULES,
         )
@@ -451,6 +482,12 @@ def check_model_contract(model_id: str, live: dict[str, Any]) -> list[str]:
         _expect_equal(
             errors, f"{model_id}.duration.maximum", props.get("duration", {}).get("maximum"),
             KLING_VIDEO_DURATION_BY_VARIANT["4.0-flash"][1],
+        )
+        _expect_equal(
+            errors,
+            f"{model_id}.reference_image_urls.maxItems",
+            props.get("reference_image_urls", {}).get("maxItems"),
+            KLING_VIDEO_MAX_REFS_BY_VARIANT["4.0-flash"],
         )
         _expect_equal(
             errors, f"{model_id}.billing.credit_rules",

@@ -840,25 +840,32 @@ def validate_tripo_3d_params(
 
     if is_p1:
         if pbr:
-            raise ValueError("pbr is only supported on Tripo3D H3.1 (switch variant to 'h3.1').")
+            raise ValueError(
+                "pbr is not supported on Tripo3D P1 text/single-image mode "
+                "(connect 2-4 views or switch variant)."
+            )
         if quad:
-            raise ValueError("quad is only supported on Tripo3D H3.1 (switch variant to 'h3.1').")
+            raise ValueError(
+                "quad is not supported on Tripo3D P1 (supported on H3.0, H3.1, or P2)."
+            )
         if auto_size:
             raise ValueError(
                 "auto_size is only supported on Tripo3D H3.1 (switch variant to 'h3.1')."
             )
         if geometry_quality != "standard":
             raise ValueError(
-                "geometry_quality='detailed' is only supported on Tripo3D H3.1 "
-                "(switch variant to 'h3.1')."
+                "geometry_quality='detailed' is not supported on Tripo3D P1 "
+                "(supported on H3.1 or H3.5)."
             )
         if texture_quality != "standard":
             raise ValueError(
-                "texture_quality='detailed' is only supported on Tripo3D H3.1 "
-                "(switch variant to 'h3.1')."
+                "texture_quality='detailed' is not supported on Tripo3D P1 "
+                "(supported on H3.0, H3.1, or H3.5)."
             )
         if neg_clean:
-            raise ValueError("negative_prompt is only supported on Tripo3D H3.1 text-to-3D.")
+            raise ValueError(
+                "negative_prompt is not supported on Tripo3D P1 (supported on H-series text-to-3D)."
+            )
         if texture_seed >= 0:
             raise ValueError("texture_seed is only supported on Tripo3D H3.1.")
         if image_seed >= 0:
@@ -1380,9 +1387,9 @@ class PoYoMeshy3D(io.ComfyNode):
                 "Generate 3D meshes (.glb + secondary artifacts in response_json) with Meshy 7.1 "
                 "or Meshy 6 on PoYo, including optional rigging and animation. Auto-routes by "
                 "connected images: 0 -> text-to-3D, 1 -> image-to-3D, 2-4 -> multi-image-to-3D. "
-                f"Ref pricing ({PRICING_SNAPSHOT_DATE}): Meshy 7.1 base=160 + textured=80 + "
-                "rigging=40 + animation=24 PoYo credits; Meshy 6 fixed=60 credits. "
-                "Connected images upload to temporary storage (72h TTL)."
+                f"Ref pricing ({PRICING_SNAPSHOT_DATE}): Meshy 7.1 base=72 + textured=36 + "
+                "2k/4k geometry=18 + rigging=18 + animation=10.8 PoYo credits; Meshy 6 fixed=60 "
+                "credits. Connected images upload to temporary storage (72h TTL)."
             ),
             search_aliases=[
                 "meshy",
@@ -1459,7 +1466,7 @@ class PoYoMeshy3D(io.ComfyNode):
                 io.Boolean.Input(
                     "should_texture",
                     default=True,
-                    tooltip="Image/multi-image mode only: generate textures (+80 credits on 7.1).",
+                    tooltip="Image/multi-image mode only: generate textures (+36 credits on 7.1).",
                 ),
                 io.Image.Input(
                     "image_1",
@@ -1524,8 +1531,8 @@ class PoYoMeshy3D(io.ComfyNode):
                     optional=True,
                     advanced=True,
                     tooltip=(
-                        "Meshy 7.1 standard mode only: standard, 2k, or 4k "
-                        "(multi-image supports standard / 2k only)."
+                        "Meshy 7.1 standard mode only: standard, 2k, or 4k (+18 credits for "
+                        "2k/4k; multi-image supports standard / 2k only)."
                     ),
                 ),
                 io.Boolean.Input(
@@ -1533,7 +1540,7 @@ class PoYoMeshy3D(io.ComfyNode):
                     default=False,
                     optional=True,
                     advanced=True,
-                    tooltip="Auto-rig humanoid character (+40 credits on Meshy 7.1).",
+                    tooltip="Auto-rig humanoid character (+18 credits on Meshy 7.1).",
                 ),
                 io.Float.Input(
                     "rigging_height_meters",
@@ -1551,7 +1558,8 @@ class PoYoMeshy3D(io.ComfyNode):
                     optional=True,
                     advanced=True,
                     tooltip=(
-                        "Apply animation preset (requires enable_rigging=True; +24 credits on 7.1)."
+                        "Apply animation preset (requires enable_rigging=True; "
+                        "+10.8 credits on 7.1)."
                     ),
                 ),
                 io.Int.Input(

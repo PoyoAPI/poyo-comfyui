@@ -49,20 +49,21 @@ node fields.
 
 ## Nodes
 
-Version 0.2.2 bundles [313 catalog entries](https://api.poyo.ai/v1/catalog/models) as of
-2026-12-25. The [API manuals](https://docs.poyo.ai/llms.txt) describe the media requirements
+Version 0.2.3 bundles [313 catalog entries](https://api.poyo.ai/v1/catalog/models) as of
+2026-12-27. The [API manuals](https://docs.poyo.ai/llms.txt) describe the media requirements
 and mode-specific limits. Chat models use the general PoYo Chat node.
 
 ### Dedicated image & cutout nodes (13 nodes · 33 models)
 
-Native ComfyUI dropdowns, sliders, multi-image reference sockets (`image_1`..`image_4`, plus
-batch and `list[IMAGE]` support), pre-upload parameter validation, and uniform 6-port transparency
-outputs (`image`, `mask`, `rgba_image`, `task_id`, `image_url`, `response_json`). Connected media
-is uploaded to PoYo temporary storage (72h TTL) before generation.
+Native ComfyUI dropdowns, sliders, multi-image reference sockets (`image_1`..`image_4` or
+`reference_images`, plus batch and `list[IMAGE]` support), pre-upload parameter validation, and
+uniform 6-port transparency outputs (`image`, `mask`, `rgba_image`, `task_id`, `image_url`,
+`response_json`). Connected media is uploaded to PoYo temporary storage (72h TTL) before
+generation.
 
-| Node | Menu path | Models & highlights (pricing snapshot 2026-12-16) |
+| Node | Menu path | Models & highlights (pricing snapshot 2026-12-27) |
 | --- | --- | --- |
-| **PoYo Nano Banana 3** (`PoYo_NanoBanana3`) | `PoYo AI/Image` | `nano-banana-3`: 1K–8K, up to 14 refs, native transparent PNG (`1K`/`2K`/`4K`), binary mask editing (`white=edit`, `black=keep`), web search toggle. Ref pricing: `1K=4 / 2K=6 / 4K=10 / 8K=30` credits. |
+| **PoYo Nano Banana 3** (`PoYo_NanoBanana3`) | `PoYo AI/Image` | `nano-banana-3`: 1K–8K, up to 14 refs, native transparent PNG (`1K`/`2K`/`4K`), binary mask editing (`white=edit`, `black=keep`), web search toggle. Ref pricing: `1K=4 / 2K=6 / 4K=9 / 8K=18` credits. |
 | **PoYo Nano Banana 2 / Pro** (`PoYo_NanoBanana2`) | `PoYo AI/Image` | `nano-banana-2.1`, `2-official[-edit]`, `2-lite[-edit]`, `pro[-edit]`: auto `-edit` routing when refs connected, per-variant resolution/search/seed controls. |
 | **PoYo GPT Image 2.6** (`PoYo_GptImage26`) | `PoYo AI/Image` | `gpt-image-2.6-sunburst` / `flare`: up to 16 refs, `match_reference` / `auto` / preset / custom `WxH`, transparent `png`/`webp`, quality/moderation/complexity/compression. |
 | **PoYo GPT Image 2.5** (`PoYo_GptImage25`) | `PoYo AI/Image` | `gpt-image-2.5-sunburst` / `flare`: up to 16 refs, `match_reference` / `auto` / preset / custom `WxH`, transparent `png`/`webp`, quality & resolution controls. |
@@ -85,7 +86,7 @@ All dedicated video nodes output ComfyUI's native **`VIDEO`** socket (plug direc
 | Node | Menu path | Models & highlights |
 | --- | --- | --- |
 | **PoYo Veo 3.1 Video** (`PoYo_Veo31`) | `PoYo AI/Video` | `veo3.1-fast-official` / `quality-official` / `lite-official`: 4/6/8s, 720p/1080p/4k, `first_frame` + `last_frame` + 3-image reference mode, native audio toggle. |
-| **PoYo Kling Video (4.5 / 4.0)** (`PoYo_KlingVideo`) | `PoYo AI/Video` | `kling-4.5-preview` (3–45s, 480p/1080p + 7-day `draft_task_id` 480p→1080p upgrade), `kling-4.0` (3–30s, 720p–4k, HDR, up to 10 refs), `kling-4.0-flash` (3–20s, 720p). |
+| **PoYo Kling Video (4.5 / 4.0)** (`PoYo_KlingVideo`) | `PoYo AI/Video` | `kling-4.5-preview` (3–45s, 480p/1080p, 1–9 reference images via `@Image1`..`@Image9`, plus 7-day `draft_task_id` 480p→1080p upgrade), `kling-4.0` (3–30s, 720p–4k, HDR, up to 10 refs), `kling-4.0-flash` (3–20s, 720p). |
 | **PoYo Seedance 2.6** (`PoYo_Seedance26`) | `PoYo AI/Video` | [Standard](https://docs.poyo.ai/api-manual/video-series/seedance-2-6) and [Flash](https://docs.poyo.ai/api-manual/video-series/seedance-2-6-flash) generate 4–30s at 720p or 1080p, with 4k on standard. Use first/last frames or image/video/audio references (30/10/10 on standard, 10/5/5 on Flash). Audio needs a visual reference. |
 | **PoYo Muse Video 2** (`PoYo_MuseVideo2`) | `PoYo AI/Video` | [Muse Video 2](https://docs.poyo.ai/api-manual/video-series/muse-video-2) generates 4–30s at 720p. Use `video_url` to continue one clip or `reference_video_urls` to edit up to five. |
 | **PoYo PixVerse V7** (`PoYo_PixVerseV7`) | `PoYo AI/Video` | [PixVerse V7](https://docs.poyo.ai/api-manual/video-series/pixverse-v7) generates 3–60s at 480p/720p/1080p/2k. A prompt is optional with a starting frame and required otherwise. |
@@ -119,7 +120,7 @@ compatible with both ComfyUI `v0.32.0` and `v0.49.0+`.
 | Node | Menu path | Models & highlights |
 | --- | --- | --- |
 | **PoYo Hunyuan 3D** (`PoYo_Hunyuan3D`) | `PoYo AI/3D` | `hunyuan-3d/v3.6/*`, `v3.1/pro/*`, `v3.1/rapid/*` (6 models): T23D / I23D auto-routing, optional `back`/`left`/`right`/`top`/`bottom` multi-view inputs, PBR, `face_count`, style & texture controls. |
-| **PoYo Meshy 3D** (`PoYo_Meshy3D`) | `PoYo AI/3D` | `meshy-7.1-*` & `meshy-6-*` (6 models): 0 / 1 / 2–4 images auto-route T23D / I23D / Multi-Image-to-3D, quad/triangle topology, remesh, PBR, optional auto-rigging & animation. |
+| **PoYo Meshy 3D** (`PoYo_Meshy3D`) | `PoYo AI/3D` | `meshy-7.1-*` & `meshy-6-*` (6 models): 0 / 1 / 2–4 images auto-route T23D / I23D / Multi-Image-to-3D, quad/triangle topology, remesh, 2k/4k geometry, PBR, optional auto-rigging & animation. |
 | **PoYo Tripo3D** (`PoYo_Tripo3D`) | `PoYo AI/3D` | H3.0, H3.1, H3.5, P1 and P2 (15 models). Use a prompt, one image or 2–4 views in front, left, back, right order. [H3.0](https://docs.poyo.ai/api-manual/3d-series/tripo-h30-3d) and [P2](https://docs.poyo.ai/api-manual/3d-series/tripo-p2-3d) face limits depend on topology, [H3.5](https://docs.poyo.ai/api-manual/3d-series/tripo-h35-3d) on geometry quality and [P1](https://docs.poyo.ai/api-manual/3d-series/tripo-p1-3d) on view count. |
 | **PoYo Seed3D 3.0 Image to 3D** (`PoYo_Seed3D`) | `PoYo AI/3D` | [Seed3D](https://docs.poyo.ai/api-manual/3d-series/seed3d-3-0) requires a front image and accepts five extra views. Set `face_count` to 0 for the tier default. Turn texture off for STL. |
 | **PoYo Seed3D 3.0 Texture** (`PoYo_Seed3DTexture`) | `PoYo AI/3D` | Supply an untextured GLB in `mesh_url` and a front image for 4k or 8k textures. Use `preserve_uv` to retain existing UVs. |

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "poyo-nodes"
-version = "0.2.2"
+version = "0.2.3"
 description = "Official PoYo AI model nodes for ComfyUI"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -27,6 +27,7 @@ dev = ["pytest>=8.0", "ruff>=0.8", "pillow>=10.0", "numpy>=1.24"]
 [tool.comfy]
 PublisherId = "poyo"
 DisplayName = "PoYo AI"
+Icon = "https://docs.poyo.ai/logo/light.svg"
 requires-comfyui = ">=0.32.0"
 
 [tool.setuptools]

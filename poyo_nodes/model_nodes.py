@@ -683,8 +683,8 @@ class PoYoNanoBanana3(io.ComfyNode):
             category=f"{CATEGORY}/Image",
             description=(
                 "Generate or edit images with PoYo Nano Banana 3 (1K-8K, up to 14 references, "
-                "native transparent PNG, binary mask editing). Ref pricing (2026-12-16): "
-                "1K=4 / 2K=6 / 4K=10 / 8K=30 PoYo credits. Connected media is uploaded to PoYo "
+                "native transparent PNG, binary mask editing). Ref pricing (2026-12-27): "
+                "1K=4 / 2K=6 / 4K=9 / 8K=18 PoYo credits. Connected media is uploaded to PoYo "
                 "temporary storage (72h TTL)."
             ),
             search_aliases=[
@@ -709,8 +709,8 @@ class PoYoNanoBanana3(io.ComfyNode):
                     default="",
                     multiline=True,
                     tooltip=(
-                        "Required prompt (3-20000 chars). Ref pricing (2026-12-16): "
-                        "1K=4 / 2K=6 / 4K=10 / 8K=30 PoYo credits."
+                        "Required prompt (3-20000 chars). Ref pricing (2026-12-27): "
+                        "1K=4 / 2K=6 / 4K=9 / 8K=18 PoYo credits."
                     ),
                 ),
                 io.Combo.Input(
@@ -724,8 +724,8 @@ class PoYoNanoBanana3(io.ComfyNode):
                     options=list(NANO_BANANA_3_RESOLUTIONS),
                     default="1K",
                     tooltip=(
-                        "Output resolution tier: 1K=4, 2K=6, 4K=10, 8K=30 PoYo credits "
-                        "(snapshot 2026-12-16). 8K requires jpeg and cannot use transparent."
+                        "Output resolution tier: 1K=4, 2K=6, 4K=9, 8K=18 PoYo credits "
+                        "(snapshot 2026-12-27). 8K requires jpeg and cannot use transparent."
                     ),
                 ),
                 io.Combo.Input(

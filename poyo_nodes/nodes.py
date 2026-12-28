@@ -8,7 +8,7 @@ from typing import Any
 from comfy_api.v0_0_2 import ComfyAPI, ComfyExtension, io, ui
 
 from .catalog import model_options, resolve_model
-from .client import PoYoClient, PoYoError
+from .client import DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES, PoYoClient, PoYoError
 from .media import (
     audio_to_wav,
     bytes_to_audio,
@@ -353,7 +353,9 @@ class PoYoGenerateVideo(io.ComfyNode):
         url = first_file_url(result)
         if not url:
             raise PoYoError(f"PoYo task {task_id} finished without a video file URL.")
-        content = await asyncio.to_thread(client.download, url)
+        content = await asyncio.to_thread(
+            client.download, url, max_bytes=DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES
+        )
         path = await asyncio.to_thread(save_to_comfy_output, content, url, filename)
         return io.NodeOutput(url, path, task_id, _json(result))
 
@@ -483,7 +485,9 @@ class PoYoSaveResultFile(io.ComfyNode):
     @classmethod
     async def execute(cls, file_url: str, filename: str = "") -> io.NodeOutput:
         client = PoYoClient()
-        content = await asyncio.to_thread(client.download, file_url.strip())
+        content = await asyncio.to_thread(
+            client.download, file_url.strip(), max_bytes=DEFAULT_MAX_VIDEO_DOWNLOAD_BYTES
+        )
         path = await asyncio.to_thread(save_to_comfy_output, content, file_url, filename)
         return io.NodeOutput(path)
 

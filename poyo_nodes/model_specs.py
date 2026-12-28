@@ -35,7 +35,7 @@ NANO_BANANA_3_FORMATS = ("png", "jpeg")
 NANO_BANANA_3_MAX_IMAGES = 14
 NANO_BANANA_3_PROMPT_MIN = 3
 NANO_BANANA_3_PROMPT_MAX = 20000
-NANO_BANANA_3_RESOLUTION_CREDITS = {"1K": 4, "2K": 6, "4K": 10, "8K": 30}
+NANO_BANANA_3_RESOLUTION_CREDITS = {"1K": 4, "2K": 6, "4K": 9, "8K": 18}
 
 GPT_IMAGE_26_VARIANTS = ("sunburst", "flare")
 GPT_IMAGE_26_MODELS = tuple(f"gpt-image-2.6-{v}" for v in GPT_IMAGE_26_VARIANTS)
@@ -153,6 +153,11 @@ KLING_VIDEO_DURATION_BY_VARIANT = {
     "4.5-preview": (3, 45),
     "4.0": (3, 30),
     "4.0-flash": (3, 20),
+}
+KLING_VIDEO_MAX_REFS_BY_VARIANT = {
+    "4.5-preview": 9,
+    "4.0": 10,
+    "4.0-flash": 10,
 }
 KLING_VIDEO_ASPECT_RATIOS = ("auto", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9")
 KLING_VIDEO_ASPECT_RATIOS_BY_VARIANT = {

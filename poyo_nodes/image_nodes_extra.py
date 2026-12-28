@@ -1262,7 +1262,10 @@ class PoYoFluxImage(io.ComfyNode):
             search_aliases=[
                 "flux",
                 "flux 3 klein",
+                "flux 3.1 image",
                 "flux 3.1 image fast",
+                "flux-3.1-image",
+                "flux-3.1-image-fast",
                 "flux-3-klein",
                 "flux-2-pro",
                 "flux-2-flex",
