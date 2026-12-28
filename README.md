@@ -180,6 +180,7 @@ Ready-to-use workflows in [`workflows`](workflows):
 - [`workflows/poyo-kling-4-image-batch.json`](workflows/poyo-kling-4-image-batch.json) — Kling 4.0 Image sequential multi-image batch generation.
 - [`workflows/poyo-seedream-5-5-transparent.json`](workflows/poyo-seedream-5-5-transparent.json) — Seedream 5.5 transparent PNG generation.
 - [`workflows/poyo-veo-3-1-video.json`](workflows/poyo-veo-3-1-video.json) — Veo 3.1 image-to-video / text-to-video wired directly to ComfyUI's built-in `SaveVideo`.
+- [`workflows/poyo-kling-4-5-reference-video.json`](workflows/poyo-kling-4-5-reference-video.json) — Kling 4.5 Preview reference-to-video (`@Image1` + `@Image2` via `ImageBatch`) wired directly to `SaveVideo`.
 - [`workflows/poyo-seedance-2-6-video.json`](workflows/poyo-seedance-2-6-video.json) — Seedance 2.6 text-to-video wired to `SaveVideo`. Select Flash in the variant menu or connect frames for animation.
 - [`workflows/poyo-seedance-2-5-video.json`](workflows/poyo-seedance-2-5-video.json) — Seedance 2.5 video generation with synchronized audio wired directly to `SaveVideo`.
 - [`workflows/poyo-elevenlabs-tts.json`](workflows/poyo-elevenlabs-tts.json) — ElevenLabs v4 TTS wired directly to ComfyUI's built-in `SaveAudio`.

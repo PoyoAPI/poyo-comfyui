@@ -393,6 +393,7 @@ def test_v020_workflow_templates_align_with_node_schemas_and_have_sinks(monkeypa
         ("poyo-kling-4-image-batch.json", "PoYo_Kling4Image"),
         ("poyo-seedream-5-5-transparent.json", "PoYo_Seedream55"),
         ("poyo-veo-3-1-video.json", "PoYo_Veo31"),
+        ("poyo-kling-4-5-reference-video.json", "PoYo_KlingVideo"),
         ("poyo-seedance-2-6-video.json", "PoYo_Seedance26"),
         ("poyo-seedance-2-5-video.json", "PoYo_Seedance25"),
         ("poyo-elevenlabs-tts.json", "PoYo_ElevenLabsTTS"),

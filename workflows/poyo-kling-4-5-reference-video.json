@@ -1,0 +1,134 @@
+{
+  "last_node_id": 6,
+  "last_link_id": 4,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "Note",
+      "pos": [80, 40],
+      "size": [560, 210],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "PoYo Kling 4.5 Preview — Reference-to-Video Guide",
+      "properties": {},
+      "widgets_values": [
+        "1. Select 2 reference images in LoadImage nodes (or bypass ImageBatch and connect 1-9 images directly to reference_images). Refer to them in prompt order as @Image1, @Image2, etc.\n2. Keep first_frame, last_frame, and draft_task_id empty in reference-to-video mode.\n3. Defaults to 5s at 480p Draft Mode (8.8 credits/s) for fast iteration; switch resolution to 1080p (35.4 credits/s) or paste an approved 480p draft task_id into draft_task_id (with images disconnected) within 7 days to upgrade in place.\n4. Native VIDEO socket connects directly to SaveVideo; untouched MP4 is also saved under ComfyUI/output/poyo/.\n5. If interrupted after submit, check ~/.poyo/comfyui-recent-tasks.jsonl and recover via PoYo Get Job Status."
+      ]
+    },
+    {
+      "id": 2,
+      "type": "LoadImage",
+      "pos": [80, 285],
+      "size": [315, 314],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [1]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "title": "Reference Image 1 (@Image1)",
+      "properties": {"Node name for S&R": "LoadImage"},
+      "widgets_values": ["example.png", "image"]
+    },
+    {
+      "id": 3,
+      "type": "LoadImage",
+      "pos": [80, 635],
+      "size": [315, 314],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [2]},
+        {"name": "MASK", "type": "MASK", "links": null}
+      ],
+      "title": "Reference Image 2 (@Image2)",
+      "properties": {"Node name for S&R": "LoadImage"},
+      "widgets_values": ["example.png", "image"]
+    },
+    {
+      "id": 4,
+      "type": "ImageBatch",
+      "pos": [445, 460],
+      "size": [210, 60],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {"name": "image1", "type": "IMAGE", "link": 1},
+        {"name": "image2", "type": "IMAGE", "link": 2}
+      ],
+      "outputs": [
+        {"name": "IMAGE", "type": "IMAGE", "links": [3]}
+      ],
+      "title": "Batch Reference Images",
+      "properties": {"Node name for S&R": "ImageBatch"}
+    },
+    {
+      "id": 5,
+      "type": "PoYo_KlingVideo",
+      "pos": [710, 285],
+      "size": [440, 560],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {"name": "first_frame", "type": "IMAGE", "link": null},
+        {"name": "last_frame", "type": "IMAGE", "link": null},
+        {"name": "reference_images", "type": "IMAGE", "link": 3}
+      ],
+      "outputs": [
+        {"name": "video", "type": "VIDEO", "links": [4]},
+        {"name": "video_url", "type": "STRING", "links": null},
+        {"name": "local_path", "type": "STRING", "links": null},
+        {"name": "task_id", "type": "STRING", "links": null},
+        {"name": "response_json", "type": "STRING", "links": null}
+      ],
+      "properties": {"Node name for S&R": "PoYo_KlingVideo"},
+      "widgets_values": [
+        "4.5-preview",
+        "The character from @Image1 walks along the sunlit path inside @Image2, natural camera tracking and synchronized ambient audio",
+        5,
+        "480p",
+        "16:9",
+        "sdr",
+        "",
+        "",
+        5,
+        1200
+      ]
+    },
+    {
+      "id": 6,
+      "type": "SaveVideo",
+      "pos": [1215, 285],
+      "size": [320, 280],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {"name": "video", "type": "VIDEO", "link": 4}
+      ],
+      "outputs": [],
+      "title": "Save Video (ComfyUI/output)",
+      "properties": {"Node name for S&R": "SaveVideo"},
+      "widgets_values": ["video/poyo_kling45_ref", "auto", "auto"]
+    }
+  ],
+  "links": [
+    [1, 2, 0, 4, 0, "IMAGE"],
+    [2, 3, 0, 4, 1, "IMAGE"],
+    [3, 4, 0, 5, 2, "IMAGE"],
+    [4, 5, 0, 6, 0, "VIDEO"]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {"ds": {"scale": 1, "offset": [0, 0]}},
+  "version": 0.4
+}
